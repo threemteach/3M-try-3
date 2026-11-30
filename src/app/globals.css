@@ -265,9 +265,6 @@ body :is(a,button,input,textarea,select,summary):focus-visible {
   border-radius: 0; box-shadow: none; background: transparent;
   border: 0; border-top: 1px solid #d2c8df; padding: 24px 0;
 }
-.service-page > section:nth-of-type(4) .grid > a {
-  border-radius: 8px; box-shadow: none; min-height: 144px;
-}
 .service-page > section:last-of-type > div { border-radius: 8px; box-shadow: none; }
 html[dir="rtl"] .service-page h1 { font-size: 30px; line-height: 1.7; }
 html[dir="rtl"] .service-page h2 { font-size: 24px; line-height: 1.8; }
@@ -297,14 +294,17 @@ html[dir="rtl"] .service-page h2 { font-size: 24px; line-height: 1.8; }
 .about-page > section:nth-of-type(3) { padding-top: 12px; }
 .about-page > section:nth-of-type(3) article,
 .about-page > section:nth-of-type(5) article {
-  border-radius: 0; box-shadow: none; background: transparent;
-  border-top: 1px solid #d8d0e3; padding: 24px 0;
+  border-radius: 24px; padding: 36px 24px 24px;
 }
-.about-team > a, .about-team > article { border-radius: 8px; padding: 24px; text-align: start; }
-.about-team > * > span { margin-inline: 0; width: 56px; height: 56px; font-size: 26px; }
+.about-team > a, .about-team > article { border-radius: 8px; padding: 24px; text-align: center; }
+.about-team :is(h3, p) { text-align: center; }
+.about-team > * > span { margin-inline: auto; width: 56px; height: 56px; font-size: 26px; }
 .about-team h3 { margin-top: 18px; font-size: 18px; line-height: 1.5; }
 .about-team p { margin-top: 6px; font-size: 13px; line-height: 1.7; color: #e0d8ec; }
-.about-page details { border-radius: 8px; }
+@media (max-width: 767px) {
+  .about-page .about-hero-portrait img { height: 100%; width: 100%; object-fit: contain; }
+}
+.about-page details { border-radius: 24px; }
 html[dir="rtl"] .about-page h1 { font-size: 32px; line-height: 1.65; }
 html[dir="rtl"] .about-page h2 { font-size: 25px; line-height: 1.7; }
 html[dir="rtl"] .about-page h3 { line-height: 1.7; }
@@ -660,6 +660,37 @@ html[dir='rtl'] .runway-intro h2,html[dir='rtl'] .runway-outro h3 { font: 700 40
 .scroll-reveal.is-visible {
   opacity: 1;
   transform: translate3d(0, 0, 0);
+}
+
+.service-scope-number {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 3rem;
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(to bottom, transparent, #302451 78%);
+  background-clip: text;
+  color: transparent;
+}
+
+.service-scope-card.scroll-reveal {
+  transform: none;
+  transition-property: opacity;
+  will-change: auto;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .service-scope-card {
+      animation: scope-fade linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+    @keyframes scope-fade { from { opacity: 0; } to { opacity: 1; } }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1656,6 +1687,12 @@ html[dir="rtl"] .who-we-are-description {
 .projects-hero-tagline-ar {
   left: calc(52.1% + 14.1cqw);
   font-size: min(4.27cqw, 82px);
+}
+
+@media (max-width: 767px) {
+  .projects-hero-title-ar-word { left: 50%; }
+  .projects-hero-title-ar { font-size: 7cqw; }
+  .projects-hero-tagline-ar { right: 4%; left: auto; font-size: 3.6cqw; }
 }
 
 .projects-hero-character {

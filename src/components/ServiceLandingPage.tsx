@@ -1,10 +1,18 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Check, MessageCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Code2, GraduationCap, Layers, MessageCircle, PenTool, ShoppingBag } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import JsonLd from "@/components/JsonLd";
 import { SITE_NAME, SITE_PHONE, SITE_URL } from "@/lib/constants";
 import { SERVICES, type ServiceData } from "@/lib/serviceData";
 import HeroLogoBackground from "@/components/HeroLogoBackground";
+
+const serviceIcons = {
+  "web-development": Code2,
+  "ui-ux-design": PenTool,
+  "ecommerce-development": ShoppingBag,
+  "digital-platforms": Layers,
+  "educational-platforms": GraduationCap,
+};
 
 export default function ServiceLandingPage({
   service,
@@ -63,7 +71,7 @@ export default function ServiceLandingPage({
       <Navbar />
       <section className="relative isolate overflow-hidden bg-[#302451] px-4 pb-20 pt-36 text-white sm:px-8 sm:pb-28 sm:pt-44 lg:px-12 lg:pb-32">
         <HeroLogoBackground />
-        <div className="relative mx-auto max-w-[1180px]">
+        <div className="relative mx-auto max-w-[1180px] text-center">
           <div>
           <Link href={prefix || "/"} className="mb-7 inline-flex items-center gap-2 text-sm font-medium text-white/75 hover:text-white">
             <Arrow className="h-4 w-4 rotate-180" aria-hidden="true" />
@@ -72,13 +80,13 @@ export default function ServiceLandingPage({
           <p className="mb-5 text-sm font-bold tracking-[0.16em] text-[#cbbbf1] sm:text-base">
             {copy.eyebrow}
           </p>
-          <h1 className="max-w-[950px] text-[42px] font-black leading-[1.08] sm:text-[62px] lg:text-[78px]">
+          <h1 className="mx-auto max-w-[950px] text-[42px] font-black leading-[1.08] sm:text-[62px] lg:text-[78px]">
             {copy.title}
           </h1>
-          <p className="mt-7 max-w-[760px] text-base font-semibold leading-8 text-white/78 sm:text-xl sm:leading-9">
+          <p className="mx-auto mt-7 max-w-[760px] text-base font-semibold leading-8 text-white/78 sm:text-xl sm:leading-9">
             {copy.description}
           </p>
-          <div className="mt-9 flex flex-wrap gap-3">
+          <div className="mt-9 flex flex-wrap justify-center gap-3">
             <Link
               href={`${prefix}/contact`}
               className="inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-6 py-3 font-bold text-[#302451] transition-transform hover:-translate-y-0.5"
@@ -136,11 +144,11 @@ export default function ServiceLandingPage({
               {isArabic ? "كل ما تحتاجه للانتقال بثقة إلى الإطلاق" : "Everything needed to move confidently toward launch"}
             </h2>
           </div>
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-16 grid gap-x-4 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
             {copy.deliverables.map((item, index) => (
-              <article key={item} className="rounded-[24px] border border-[#302451]/10 bg-white p-6 shadow-[0_16px_45px_rgba(48,36,81,.07)]">
-                <span className="text-sm font-black text-[#876dca]">0{index + 1}</span>
-                <h3 className="mt-4 text-lg font-black leading-7">{item}</h3>
+              <article key={item} className="service-scope-card relative grid min-h-32 place-items-center rounded-[24px] border border-[#302451]/10 bg-white px-6 py-8 text-center shadow-[0_16px_45px_rgba(48,36,81,.07)]">
+                <span className="service-scope-number" dir="ltr">{String(index + 1).padStart(2, "0")}</span>
+                <h3 className="text-center text-lg font-black leading-7">{item}</h3>
               </article>
             ))}
           </div>
@@ -152,20 +160,19 @@ export default function ServiceLandingPage({
           <h2 className="text-center text-3xl font-black sm:text-5xl">
             {isArabic ? "خدمات تساعد مشروعك على النمو" : "Related services for your next stage"}
           </h2>
-          <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mx-auto mt-7 grid max-w-[980px] gap-3 sm:grid-cols-2 sm:gap-4">
             {SERVICES.filter((item) => item.slug !== service.slug).map((item) => {
               const itemCopy = isArabic ? item.ar : item.en;
+              const Icon = serviceIcons[item.slug];
               return (
                 <Link
                   key={item.slug}
                   href={`${prefix}/services/${item.slug}`}
-                  className="group flex min-h-36 flex-col justify-between rounded-[24px] bg-[#302451] p-5 text-white shadow-[0_10px_0_#876dca] transition-transform hover:-translate-y-1"
+                  className="group flex min-h-20 items-center gap-3 rounded-2xl border border-[#302451]/10 bg-white px-4 py-3 text-start text-[#302451] transition-colors hover:border-[#9179b1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#765cad] sm:gap-4 sm:px-5"
                 >
-                  <h3 className="text-xl font-black leading-7">{itemCopy.eyebrow}</h3>
-                  <span className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-white/75 group-hover:text-white">
-                    {isArabic ? "اعرف المزيد" : "Learn more"}
-                    <Arrow className="h-4 w-4" />
-                  </span>
+                  <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#302451] text-white"><Icon size={21} strokeWidth={1.7} /></span>
+                  <h3 className="min-w-0 flex-1 font-bold">{itemCopy.eyebrow}</h3>
+                  <Arrow aria-hidden="true" size={19} className="shrink-0 text-[#765cad] group-hover:text-[#302451]" />
                 </Link>
               );
             })}

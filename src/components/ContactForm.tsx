@@ -20,6 +20,8 @@ function Flourish({ flip = false }: { flip?: boolean }) {
 export default function ContactForm() {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const pathname = usePathname();
+  const ar = pathname === "/ar" || pathname.startsWith("/ar/");
+  const labelClass = "mb-2 block text-start text-sm font-bold leading-6 text-white";
   const isProjectsArea =
     pathname === "/projects" ||
     pathname.startsWith("/projects/") ||
@@ -98,10 +100,10 @@ export default function ContactForm() {
   }
 
   const fieldClass = (field: FieldName) =>
-    `w-full rounded-[16px] border bg-[#756d82] px-5 py-4 text-[15px] text-white outline-none placeholder:text-white transition-[border-color,box-shadow] focus:ring-2 sm:px-7 sm:py-5 sm:text-base ${
+    `block min-h-12 w-full rounded-xl border bg-white/[.09] px-4 py-3 text-base leading-6 text-white outline-none placeholder:text-[#d4cadf] transition-[border-color,box-shadow] focus:ring-2 ${ar ? "text-right" : "text-left"} ${
       fieldErrors[field]
         ? "border-red-300 ring-2 ring-red-300/35 focus:ring-red-300"
-        : "border-transparent focus:ring-white/85"
+        : "border-white/25 focus:border-[#e1d2ff] focus:ring-[#c9acef]/50"
     }`;
 
   const fieldError = (field: FieldName) =>
@@ -144,9 +146,10 @@ export default function ContactForm() {
           onSubmit={handleSubmit}
           noValidate
           data-nosnippet
-          className="mx-auto mt-10 max-w-[780px] space-y-5 rounded-[34px] bg-[#312354] p-5 shadow-[0_16px_28px_rgba(49,35,84,.18)] sm:mt-12 sm:space-y-7 sm:p-10 md:p-12"
+          dir={ar ? "rtl" : "ltr"}
+          className="mx-auto mt-8 grid max-w-[740px] gap-5 rounded-[24px] bg-[#302451] p-5 shadow-[0_12px_32px_rgba(49,35,84,.14)] sm:mt-10 sm:gap-6 sm:p-8"
         >
-          <label className="sr-only" htmlFor="contact-name">
+          <div><label className={labelClass} htmlFor="contact-name">
             Name
           </label>
           <input
@@ -157,17 +160,17 @@ export default function ContactForm() {
             minLength={2}
             maxLength={80}
             autoComplete="name"
-            placeholder="Name"
             aria-invalid={Boolean(fieldErrors.name)}
             aria-describedby={fieldErrors.name ? "contact-name-error" : undefined}
             onInput={() => clearFieldError("name")}
             className={fieldClass("name")}
           />
           {fieldError("name")}
+          </div>
 
           <div className="grid gap-5 sm:grid-cols-2 sm:gap-4">
             <div>
-              <label className="sr-only" htmlFor="contact-email">
+              <label className={labelClass} htmlFor="contact-email">
                 Email
               </label>
               <input
@@ -176,7 +179,8 @@ export default function ContactForm() {
                 type="email"
                 required
                 autoComplete="email"
-                placeholder="Email"
+                dir="ltr"
+                placeholder="name@example.com"
                 aria-invalid={Boolean(fieldErrors.email)}
                 aria-describedby={fieldErrors.email ? "contact-email-error" : undefined}
                 onInput={() => clearFieldError("email")}
@@ -185,7 +189,7 @@ export default function ContactForm() {
               {fieldError("email")}
             </div>
             <div>
-              <label className="sr-only" htmlFor="contact-phone">
+              <label className={labelClass} htmlFor="contact-phone">
                 Phone Number
               </label>
               <input
@@ -198,7 +202,7 @@ export default function ContactForm() {
                 minLength={8}
                 maxLength={15}
                 autoComplete="tel"
-                placeholder="Phone Number"
+                dir="ltr"
                 aria-invalid={Boolean(fieldErrors.phone)}
                 aria-describedby={fieldErrors.phone ? "contact-phone-error" : undefined}
                 onInput={(event) => {
@@ -211,8 +215,8 @@ export default function ContactForm() {
             </div>
           </div>
 
-          <label className="sr-only" htmlFor="contact-details">
-            Project details
+          <div><label className={labelClass} htmlFor="contact-details">
+            {ar ? "تفاصيل المشروع" : "Project details"}
           </label>
           <textarea
             id="contact-details"
@@ -220,14 +224,14 @@ export default function ContactForm() {
             required
             minLength={20}
             maxLength={2000}
-            rows={7}
-            placeholder="Details"
+            rows={4}
             aria-invalid={Boolean(fieldErrors.details)}
             aria-describedby={fieldErrors.details ? "contact-details-error" : undefined}
             onInput={() => clearFieldError("details")}
-            className={`${fieldClass("details")} min-h-[190px] resize-y sm:min-h-[230px]`}
+            className={`${fieldClass("details")} resize-y`}
           />
           {fieldError("details")}
+          </div>
 
           <div>
             <button

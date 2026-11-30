@@ -247,7 +247,9 @@ export default function WhatWeDo() {
                   <div
                     className="absolute z-10"
                     style={
-                      service.hasCircle
+                      service.href === "/services/ui-ux-design"
+                        ? { width: "188%", height: "157%", left: "-52%", bottom: "-18%" }
+                        : service.hasCircle
                         ? {
                             width: isReversed ? "96%" : "104%",
                             height: "86%",
@@ -269,7 +271,7 @@ export default function WhatWeDo() {
                       src={service.image}
                       alt={service.title}
                       fill
-                      sizes="(max-width: 640px) 40vw, 480px"
+                      sizes={service.href === "/services/ui-ux-design" ? "(max-width: 1100px) 83vw, 910px" : "(max-width: 640px) 40vw, 480px"}
                       className={`object-contain ${
                         service.hasCircle
                           ? isReversed

@@ -104,8 +104,8 @@ export default function About() {
   return (
     <div className="about-page">
       <JsonLd data={faqJsonLd} />
+      <Navbar />
       <section className="relative isolate min-h-[620px] overflow-hidden bg-[#302451] px-4 pb-20 pt-24 text-white sm:min-h-[700px] sm:px-8 sm:pb-24 sm:pt-36 lg:pt-44">
-        <Navbar />
         <HeroLogoBackground />
         <Image
           src="/rectangles.png"
@@ -152,7 +152,7 @@ export default function About() {
             </div>
           </div>
 
-          <div className="relative mx-auto flex h-[320px] w-full max-w-[430px] items-center justify-center sm:h-[390px]">
+          <div className="about-hero-portrait relative mx-auto flex h-[320px] w-full max-w-[430px] items-center justify-center sm:h-[390px]">
             <div className="absolute h-[280px] w-[280px] rounded-full bg-white/8 sm:h-[350px] sm:w-[350px]" />
             <Image
               src="/projects-hero-character.png"
@@ -215,13 +215,13 @@ export default function About() {
               Product strategy, design, development, and launch support in one focused team.
             </p>
           </header>
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-16 grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
             {services.map((service) => (
               <article
                 key={service.title}
-                className="rounded-[24px] bg-white p-6 shadow-[0_10px_0_#a78be3,0_18px_22px_rgba(49,35,84,.10)] transition-transform hover:-translate-y-1 sm:p-7"
+                className="service-scope-card relative text-center"
               >
-                <span className="text-[38px] text-[#8065ba] [font-family:MedulaOne]">{service.number}</span>
+                <span className="service-scope-number" dir="ltr" aria-hidden="true">{service.number}</span>
                 <h3 className="mt-3 text-xl font-bold">{service.title}</h3>
                 <p className="mt-3 text-sm leading-7 text-[#696175]">{service.text}</p>
               </article>
@@ -273,9 +273,10 @@ export default function About() {
           <header className="text-center">
             <h2 className="text-[46px] leading-none [font-family:MedulaOne] sm:text-[60px]">How We Work</h2>
           </header>
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {principles.map((principle) => (
-              <article key={principle.title} className="rounded-[24px] bg-white p-7 shadow-[0_10px_0_#9b82da]">
+          <div className="mt-16 grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+            {principles.map((principle, index) => (
+              <article key={principle.title} className="service-scope-card relative text-center">
+                <span className="service-scope-number" dir="ltr" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
                 <h3 className="text-xl font-bold">{principle.title}</h3>
                 <p className="mt-3 text-sm leading-7 text-[#696175]">{principle.text}</p>
               </article>
@@ -290,14 +291,15 @@ export default function About() {
             <h2 className="text-[46px] leading-none [font-family:MedulaOne] sm:text-[60px]">Frequently Asked Questions</h2>
             <p className="mt-4 text-[#696175]">Clear answers about working with 3M tech.</p>
           </header>
-          <div className="mt-10 space-y-4">
-            {faqItems.map((item) => (
-              <details key={item.question} className="group rounded-[20px] border border-[#ddd6e7] bg-[#f8f6f8] p-5 open:bg-white">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-5 font-bold marker:hidden">
+          <div className="mt-16 grid gap-12">
+            {faqItems.map((item, index) => (
+              <details key={item.question} className="service-scope-card group relative border border-[#ddd6e7] bg-[#f8f6f8] text-center open:bg-white">
+                <summary className="relative block cursor-pointer list-none px-12 pb-6 pt-9 font-bold marker:hidden">
+                  <span className="service-scope-number" dir="ltr" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
                   <span>{item.question}</span>
-                  <Plus aria-hidden="true" className="h-5 w-5 shrink-0 transition-transform duration-200 group-open:rotate-45" />
+                  <Plus aria-hidden="true" className="absolute end-4 top-1/2 h-5 w-5 -translate-y-1/2 transition-transform duration-200 group-open:rotate-45" />
                 </summary>
-                <p className="mt-4 text-sm leading-7 text-[#696175]">{item.answer}</p>
+                <p className="px-6 pb-6 text-sm leading-7 text-[#696175]">{item.answer}</p>
               </details>
             ))}
           </div>

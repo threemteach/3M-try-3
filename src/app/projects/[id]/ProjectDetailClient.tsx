@@ -3,220 +3,67 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { ArrowUpRight, ArrowLeft } from "lucide-react";
 import Navbar from "@/components/Navbar";
-import type { Project } from "@/lib/projects";
 import FeatureIcon from "@/components/FeatureIcon";
+import type { Project } from "@/lib/projects";
+import styles from "./hero.module.css";
 
-const detailHeroStars = [
-  { left: "1%", top: "14%", size: 52, opacity: 0.65, rotate: -8 },
-  { left: "5%", top: "25%", size: 112, opacity: 0.72, rotate: 5 },
-  { left: "14%", top: "10%", size: 38, opacity: 0.58, rotate: 12 },
-  { left: "18%", top: "23%", size: 62, opacity: 0.62, rotate: -10 },
-  { left: "26%", top: "9%", size: 74, opacity: 0.68, rotate: 8 },
-  { left: "31%", top: "19%", size: 42, opacity: 0.5, rotate: -4 },
-  { left: "41%", top: "27%", size: 80, opacity: 0.62, rotate: -9 },
-  { left: "48%", top: "14%", size: 42, opacity: 0.54, rotate: 8 },
-  { left: "55%", top: "8%", size: 96, opacity: 0.7, rotate: -8 },
-  { left: "61%", top: "24%", size: 44, opacity: 0.5, rotate: 10 },
-  { left: "67%", top: "13%", size: 32, opacity: 0.45, rotate: -5 },
-  { left: "72%", top: "22%", size: 92, opacity: 0.65, rotate: 7 },
-  { left: "80%", top: "9%", size: 48, opacity: 0.58, rotate: -8 },
-  { left: "87%", top: "19%", size: 78, opacity: 0.66, rotate: 6 },
-  { left: "94%", top: "10%", size: 42, opacity: 0.52, rotate: -10 },
-  { left: "3%", top: "42%", size: 45, opacity: 0.52, rotate: 8 },
-  { left: "34%", top: "41%", size: 36, opacity: 0.42, rotate: -5 },
-  { left: "63%", top: "39%", size: 34, opacity: 0.45, rotate: -8 },
-  { left: "90%", top: "40%", size: 34, opacity: 0.46, rotate: -6 },
-];
+export default function ProjectDetailClient({ project, locale = "en" }: { project: Project; locale?: "ar" | "en" }) {
+  const ar = locale === "ar";
+  const listing = ar ? "/ar/projects" : "/projects";
+  const titleDir = /[\u0600-\u06ff]/.test(project.title) ? "rtl" : "ltr";
+  const images = Array.from(new Set([project.image, ...project.gallery].filter(Boolean)));
+  const [selected, setSelected] = useState(0);
+  const index = selected < images.length ? selected : 0;
+  const overview = project.longDescription.trim();
 
-export default function ProjectDetailClient({
-  project,
-  locale = "en",
-}: {
-  project: Project;
-  locale?: "en" | "ar";
-}) {
-  const [activeImage, setActiveImage] = useState(project.image);
-  const previewImages = [
-    project.image,
-    ...project.gallery.filter((image) => image !== project.image),
-  ];
-  const technologyRows = Array.from(
-    { length: Math.ceil(project.tags.length / 4) },
-    (_, index) => project.tags.slice(index * 4, index * 4 + 4),
-  );
-
-  return (
-    <div className="min-h-screen bg-[#EDE9E9] flex flex-col justify-between">
-      {/* Project hero — one fixed composition that scales with the viewport. */}
-      <header className="project-detail-hero relative overflow-hidden bg-[#302451] px-4 pt-6 text-white sm:pt-10">
-        <Navbar />
-
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-          <Image
-            src="/project-logo-outline.svg"
-            alt=""
-            width={419}
-            height={225}
-            sizes="100vw"
-            className="absolute left-1/2 top-[29%] h-auto w-[98%] max-w-[1920px] -translate-x-1/2 opacity-25"
-          />
-        </div>
-
-        <div className="project-detail-stage absolute inset-0 z-10 mx-auto max-w-[1920px]">
-          <div className="project-detail-character pointer-events-none absolute z-20">
-            <Image
-              src="/projects-hero-character.png"
-              alt="3M tech character presenting the project"
-              fill
-              priority
-              fetchPriority="high"
-              sizes="30vw"
-              className="object-contain object-bottom drop-shadow-[0_22px_40px_rgba(8,4,22,.2)]"
-            />
+  return <div dir={ar ? "rtl" : "ltr"} className="bg-[#f8f6f9] text-[#302451]">
+    <Navbar />
+    <header className="relative isolate overflow-hidden bg-[#302451] px-5 pt-20 text-white sm:px-8 sm:pt-32">
+      <Image src="/project-logo-outline.svg" alt="" fill className="pointer-events-none -z-10 object-cover opacity-[.08] sm:opacity-15" />
+      <div className={`${styles.layout} mx-auto grid max-w-[1120px] items-end gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] sm:gap-10`}>
+        <div className="contents sm:block sm:min-w-0 sm:self-center sm:pb-12">
+          <Link href={listing} className="inline-flex items-center gap-2 text-sm font-bold text-[#e1d5ef] hover:underline"><ArrowLeft size={16} className="rtl:rotate-180" />{ar ? "مشاريعنا" : "Our projects"}</Link>
+          <div dir={titleDir} className="project-title-row mt-6">
+            <h1 data-preserve-font={titleDir === "ltr" ? "true" : undefined} className="break-words text-[48px] leading-tight [font-family:MedulaOne] sm:text-[72px]">{project.title}</h1>
           </div>
-
-          <div className="project-detail-copy absolute z-30 text-left text-white">
-            <div dir={/[\u0600-\u06ff]/.test(project.title) ? "rtl" : "ltr"} className="project-title-row flex items-center justify-between gap-[2cqw] border-b border-white/60 pb-[.7cqw]">
-              <h1 dir={/[\u0600-\u06ff]/.test(project.title) ? "rtl" : "ltr"} data-preserve-font={/[\u0600-\u06ff]/.test(project.title) ? undefined : "true"} className="min-w-0 flex-1 [font-family:MedulaOne] text-[min(6.1cqw,118px)] font-normal leading-none">
-                {project.title}
-              </h1>
-              {project.liveUrl && (
-                <a
-                  href={project.liveUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex shrink-0 items-center justify-center gap-[.55cqw] rounded-full bg-white px-[1.8cqw] py-[.8cqw] font-sans text-[min(1.45cqw,28px)] font-bold leading-none text-[#302451]"
-                >
-                  <span>Visit Live Project</span>
-                  <svg className="h-[1.2em] w-[1.2em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
-                </a>
-              )}
-            </div>
-
-            <p className="mt-[.8cqw] max-w-[92%] font-sans text-[min(2.05cqw,39px)] font-medium leading-[1.08] text-white">
-              {project.description}
-            </p>
-
-            <div className="mt-[1cqw] flex max-w-full flex-col gap-y-[.6cqw]">
-              {technologyRows.map((row, rowIndex) => (
-                <div
-                  key={rowIndex}
-                  className="flex justify-start gap-x-[.8cqw]"
-                >
-                  {row.map((tag) => (
-                    <span key={tag} className="inline-flex min-w-[9.2cqw] items-center justify-center rounded-full border border-white/80 bg-[#2b2049] px-[1.25cqw] py-[.65cqw] font-sans text-[min(1.45cqw,28px)] font-bold leading-none text-white shadow-[0_.45cqw_.8cqw_rgba(12,7,28,.32)]">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              ))}
-            </div>
+          <div dir={ar ? "rtl" : "ltr"} className={styles.description}>
+          <p className="max-w-[62ch] text-base leading-7 text-white/90 sm:mt-4 sm:text-lg">{project.description}</p>
+          {project.tags.length > 0 && <ul className="mt-4 flex flex-wrap gap-2">{project.tags.map(tag => <li key={tag} dir="auto" className="max-w-full break-words rounded-full border border-white/30 px-3 py-1 text-xs">{tag}</li>)}</ul>}
+          {/^https?:\/\//i.test(project.liveUrl) && <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-bold text-[#302451]">{ar ? "زيارة الموقع" : "Visit live site"}<ArrowUpRight size={16}/></a>}
           </div>
         </div>
-      </header>
+        <Image src="/projects-hero-character.png" alt="" width={566} height={918} priority sizes="(max-width: 639px) 114px, 300px" className={`${styles.portrait} mx-auto h-auto w-full object-contain object-bottom sm:h-80 sm:w-auto lg:h-96`} />
+      </div>
+    </header>
 
-      {/* Main Content Area */}
-      <main className="project-detail-main relative z-20 mx-auto w-full max-w-[1920px] flex-1 px-4 pb-4 sm:pb-6">
-        {/* Main project preview and overlapping gallery thumbnails. */}
-        <div className="relative mx-auto mb-[clamp(70px,8vw,150px)] w-[92%] sm:w-[88%] lg:w-[60%]">
-          <div className="relative aspect-[1444/1057] w-full overflow-hidden rounded-[22px] border border-[#302451]/50 bg-[#dfeaf0] shadow-[0_22px_55px_rgba(48,36,81,.18)] sm:rounded-[38px] lg:rounded-[50px]">
-            <Image
-              src={activeImage || project.image}
-              alt={project.title}
-              fill
-              className="object-cover object-top transition-all duration-300"
-              priority
-            />
-          </div>
-
-          {previewImages.length > 1 && (
-            <div
-              className="absolute bottom-0 left-1/2 z-30 grid w-[82%] -translate-x-1/2 translate-y-[52%] gap-[2.2%]"
-              style={{ gridTemplateColumns: `repeat(${previewImages.length}, minmax(0, 1fr))` }}
-            >
-              {previewImages.map((img, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  aria-label={idx === 0 ? "Return to main project image" : `Preview project screenshot ${idx}`}
-                  onClick={() => setActiveImage(img)}
-                  className={`group relative aspect-[1.42/1] overflow-hidden rounded-[14px] bg-white shadow-[0_12px_25px_rgba(48,36,81,.2)] transition-all duration-300 sm:rounded-[22px] lg:rounded-[30px] ${
-                    activeImage === img
-                      ? "ring-2 ring-[#302451]/35 scale-[1.035]"
-                      : "opacity-90 hover:scale-[1.025] hover:opacity-100"
-                  }`}
-                >
-                  <Image
-                    src={img}
-                    alt={idx === 0 ? `${project.title} main image` : `Screenshot ${idx}`}
-                    fill
-                    className="object-cover object-top"
-                  />
-                </button>
-              ))}
-            </div>
-          )}
+    <div className="mx-auto grid max-w-[1160px] grid-cols-1 gap-10 px-5 pt-8 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:gap-16 sm:px-8 sm:py-14">
+      {images.length > 0 && <section aria-labelledby="gallery-label">
+        <div className="mb-4 flex items-baseline justify-between gap-4">
+          <h2 id="gallery-label" className="text-2xl font-bold">{ar ? "صور المشروع" : "Project gallery"}</h2>
+          <span dir="ltr" aria-live="polite" className="text-sm tabular-nums text-[#655675]">{index + 1} / {images.length}</span>
         </div>
+        <img src={images[index]} alt={`${project.title} · ${index + 1}`} className="block h-auto w-full rounded-2xl" />
+        {images.length > 1 && <div className="mt-3 flex gap-3 overflow-x-auto p-1">
+          {images.map((src, i) => <button key={src} type="button" onClick={() => setSelected(i)} aria-label={`${ar ? "عرض الصورة" : "View image"} ${i + 1}`} aria-pressed={index === i} className={`relative h-14 w-20 shrink-0 overflow-hidden rounded-lg border-2 sm:h-16 sm:w-24 ${i === index ? "border-[#634585]" : "border-transparent opacity-75 hover:opacity-100"}`}>
+            <Image alt="" src={src} unoptimized={src.startsWith("https://")} fill sizes="96px" className="object-cover object-top" />
+          </button>)}
+        </div>}
+      </section>}
 
-        {/* Project highlights — compact two-column layout from the project design. */}
-        <section className="mx-auto mb-[clamp(28px,3vw,58px)] w-[92%] max-w-[1100px] text-[#302451] sm:w-[88%] lg:w-[60%]">
-          <h2
-            data-preserve-font={locale === "en" ? "true" : undefined}
-            dir={locale === "ar" ? "rtl" : "ltr"}
-            style={{
-              fontFamily: locale === "ar" ? 'var(--font-arabic)' : '"MedulaOne", serif',
-              textAlign: "center",
-            }}
-            className="project-section-title mx-auto block w-full mb-[clamp(18px,2.2vw,42px)] text-center [font-family:MedulaOne] text-[clamp(34px,3.5vw,68px)] font-normal leading-none"
-          >
-            Project Highlights & Specifications
-          </h2>
-
-          <div className="project-feature-grid grid grid-cols-1 gap-x-[6%] gap-y-[clamp(18px,2.3vw,44px)] text-left sm:grid-cols-2">
-            {project.features.map((feat, idx) => (
-              <div
-                key={idx}
-                className="group relative flex min-w-0 items-start gap-[clamp(8px,1vw,18px)]"
-              >
-                <span
-                  aria-hidden="true"
-                  className={`absolute top-0 h-11 w-[80%] from-[#a895ce]/45 via-[#c8bcdf]/35 to-[#e6dfec]/20 sm:h-[52px] lg:h-[clamp(34px,4vw,68px)] ${
-                    locale === "ar"
-                      ? "right-[22px] rounded-l-[8px] bg-gradient-to-l sm:right-[26px] lg:right-[clamp(17px,2vw,34px)]"
-                      : "left-[22px] rounded-r-[8px] bg-gradient-to-r sm:left-[26px] lg:left-[clamp(17px,2vw,34px)]"
-                  }`}
-                />
-                <span className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#302451] text-white shadow-[0_7px_16px_rgba(48,36,81,.2)] transition-transform duration-300 group-hover:scale-105 sm:h-[52px] sm:w-[52px] lg:h-[clamp(34px,4vw,68px)] lg:w-[clamp(34px,4vw,68px)]">
-                  <FeatureIcon name={feat.icon} className="h-[48%] w-[48%]" />
-                </span>
-                <div className="relative z-10 min-w-0 pt-[.15em]">
-                  <h3
-                    style={{ fontFamily: 'var(--font-sans)' }}
-                    className="text-[15px] font-extrabold leading-[1.45] text-[#302451] sm:text-lg lg:text-[clamp(11px,1.45vw,28px)]"
-                  >
-                    {feat.title}
-                  </h3>
-                  <p
-                    style={{ fontFamily: 'var(--font-sans)' }}
-                    className="mt-[.35em] line-clamp-2 text-[10px] font-medium leading-[1.2] text-[#302451]/85 sm:text-xs lg:text-[clamp(8px,.72vw,14px)]"
-                  >
-                    {feat.description}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <Link
-            href={locale === "ar" ? "/ar/projects" : "/projects"}
-            className="mt-[clamp(24px,3vw,58px)] flex h-[clamp(38px,4.8vw,74px)] w-full items-center justify-center rounded-full bg-[#302451] px-6 font-sans text-[clamp(10px,.9vw,17px)] font-bold text-white shadow-[0_10px_24px_rgba(48,36,81,.15)] transition-colors hover:bg-[#43346d]"
-          >
-            Back to previous page
-          </Link>
-        </section>
-
-      </main>
+      {overview && overview !== project.description.trim() && <section className="grid gap-4 border-t border-[#302451]/15 pt-8 sm:grid-cols-[1fr_2fr]">
+        <h2 className="text-2xl font-bold">{ar ? "عن المشروع" : "Project overview"}</h2>
+        <p className="whitespace-pre-line leading-8 text-[#51475e]">{overview}</p>
+      </section>}
+      {project.features.length > 0 && <section>
+        <h2 className="mb-5 text-2xl font-bold">{ar ? "مميزات المشروع" : "Project highlights"}</h2>
+        <ul className="grid gap-x-10 sm:grid-cols-2">{project.features.map((feature, i) => <li key={i} className="flex items-start gap-4 border-t border-[#302451]/15 py-5">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#302451] text-white"><FeatureIcon name={feature.icon} className="h-5 w-5" /></span>
+          <div className="min-w-0 break-words"><h3 className="font-bold leading-7">{feature.title}</h3><p className="mt-1 text-sm leading-7 text-[#5c5266]">{feature.description}</p></div>
+        </li>)}</ul>
+      </section>}
+      <Link href={listing} className="inline-flex min-h-11 w-fit justify-self-center items-center gap-2 rounded-full bg-[#302451] px-5 text-sm font-bold text-white"><ArrowLeft size={16} className="rtl:rotate-180" />{ar ? "كل المشاريع" : "All projects"}</Link>
     </div>
-  );
+  </div>;
 }

@@ -1,0 +1,9 @@
+@media (max-width: 639px) {
+  .layout { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 14px; text-align: center; }
+  .layout :global(.project-title-row) { margin: 0; max-width: 100%; }
+  .layout :global(.project-title-row)[dir] > h1 { text-align: center !important; }
+  .layout h1 { font-size: 2.6rem; overflow-wrap: anywhere; }
+  .portrait { display: none; }
+  .description { width: 100%; padding-block: 14px 24px; border-top: 1px solid #ffffff29; }
+  .description ul { justify-content: center; }
+}
