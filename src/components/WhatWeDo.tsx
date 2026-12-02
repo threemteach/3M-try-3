@@ -273,6 +273,12 @@ export default function WhatWeDo() {
                       fill
                       sizes={service.href === "/services/ui-ux-design" ? "(max-width: 1100px) 83vw, 910px" : "(max-width: 640px) 40vw, 480px"}
                       className={`object-contain ${
+                        service.href === "/services/web-development"
+                          ? "max-sm:origin-bottom-right max-sm:scale-[1.28]"
+                          : service.href === "/services/ui-ux-design"
+                          ? "max-sm:origin-[50%_88%] max-sm:scale-[1.2]"
+                          : ""
+                      } ${
                         service.hasCircle
                           ? isReversed
                             ? "object-left-bottom"
