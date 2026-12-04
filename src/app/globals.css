@@ -1687,6 +1687,27 @@ html[dir="rtl"] .who-we-are-description {
   text-align: right !important;
 }
 
+body main:not(.admin-workspace main) article.who-we-are-card {
+  border-radius: 14px;
+}
+
+@media (min-width: 640px) {
+  body main:not(.admin-workspace main) article.who-we-are-card {
+    border-radius: 16px;
+  }
+}
+
+html[dir="rtl"] .who-we-are-card h3 {
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+@media (max-width: 639px) {
+  html[dir="rtl"] .who-we-are-card h3 {
+    font-size: 12.5px;
+  }
+}
+
 @media (min-width: 1024px) {
   .home-scaled-mockup {
     transform: translateY(-45%);

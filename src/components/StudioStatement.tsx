@@ -23,8 +23,6 @@ const copy = {
 
 export default function StudioStatement() {
   const { language } = useLanguage();
-  const band = useRef<HTMLDivElement>(null);
-  const stage = useRef<HTMLDivElement>(null);
   const paragraph = useRef<HTMLParagraphElement>(null);
   const words = copy[language].flatMap(part =>
     (typeof part === "string" ? part : part.accent).split(" ").map(word => ({ word, accent: typeof part !== "string" }))
@@ -33,51 +31,42 @@ export default function StudioStatement() {
 
   useEffect(() => {
     const node = paragraph.current;
-    const track = band.current;
-    const panel = stage.current;
-    if (!node || !track || !panel) return;
+    if (!node) return;
 
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
     let last = -1;
     const update = () => {
       frame = 0;
-      if (!track.hasAttribute("data-pinned")) return;
-      const { top, height } = track.getBoundingClientRect();
-      const travel = height - panel.offsetHeight;
-      // Leave a short hold at the end so the whole paragraph can be read before it exits.
-      const progress = Math.max(0, Math.min(1, -top / Math.max(1, travel * 0.92)));
+      const { top, bottom } = node.getBoundingClientRect();
+      const viewport = document.documentElement.clientHeight;
+      // Start revealing once the paragraph top reaches the middle of the viewport.
+      const progress = Math.max(0, Math.min(1, (viewport * 0.5 - top) / Math.max(bottom - top, viewport * 0.35)));
       if (progress === last) return;
       last = progress;
       node.style.setProperty("--read-position", String(progress * (count + 3)));
     };
     const schedule = () => {
-      if (!frame && track.hasAttribute("data-pinned")) frame = requestAnimationFrame(update);
+      if (!frame && !motion.matches) frame = requestAnimationFrame(update);
     };
-    const measure = () => {
-      const css = getComputedStyle(panel);
-      const required = node.offsetHeight + parseFloat(css.paddingTop) + parseFloat(css.paddingBottom);
-      track.toggleAttribute("data-pinned", !motion.matches && required <= document.documentElement.clientHeight);
-      schedule();
-    };
-    const observer = new ResizeObserver(measure);
+    const observer = new ResizeObserver(schedule);
     observer.observe(node);
-    measure();
+    schedule();
     window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", measure);
-    motion.addEventListener("change", measure);
+    window.addEventListener("resize", schedule);
+    motion.addEventListener("change", schedule);
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
       window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", measure);
-      motion.removeEventListener("change", measure);
+      window.removeEventListener("resize", schedule);
+      motion.removeEventListener("change", schedule);
     };
   }, [count]);
 
   return (
-    <div ref={band} id="studio-statement" className={styles.band} lang={language} dir={language === "ar" ? "rtl" : "ltr"}>
-      <div ref={stage} className={styles.stage}>
+    <div id="studio-statement" className={styles.band} lang={language} dir={language === "ar" ? "rtl" : "ltr"}>
+      <div className={styles.stage}>
         <p ref={paragraph} className={styles.copy}>
           {words.map(({ word, accent }, index) => (
             <span key={index} className={accent ? styles.accent : undefined} style={{ "--word": index } as CSSProperties}>

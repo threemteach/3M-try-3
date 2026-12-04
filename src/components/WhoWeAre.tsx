@@ -82,28 +82,25 @@ export default function WhoWeAre() {
           </span>
         </p>
 
-        <div className="mt-11 grid w-full max-w-[1040px] grid-cols-3 gap-2 sm:mt-12 sm:gap-4 lg:gap-6">
+        <div className="mt-12 grid w-full max-w-[1040px] grid-cols-3 gap-2.5 sm:mt-14 sm:gap-4 lg:gap-6">
           {features.map((feature) => (
             <article
               key={feature.title}
-              className="relative flex min-h-[64px] items-center justify-center rounded-[9px] bg-white px-1 pb-3 pt-4 text-center shadow-[0_9px_0_#8064bd,0_15px_14px_rgba(0,0,0,.18)] sm:min-h-[76px] sm:rounded-[12px] sm:px-4 sm:pb-4 sm:pt-5 sm:shadow-[0_13px_0_#8064bd,0_20px_18px_rgba(0,0,0,.18)]"
+              className="who-we-are-card relative flex min-h-[68px] items-center justify-center rounded-[14px] bg-white px-2 pb-3 pt-6 text-center shadow-[0_6px_0_#8064bd,0_14px_20px_rgba(12,6,28,0.28)] sm:min-h-[82px] sm:rounded-[16px] sm:px-4 sm:pb-4 sm:pt-7 sm:shadow-[0_8px_0_#8064bd,0_18px_24px_rgba(12,6,28,0.28)]"
             >
               <span
-                className="absolute -top-[29px] left-1/2 flex h-[35px] w-[82px] -translate-x-1/2 items-start justify-center bg-white pt-[5px] sm:-top-[35px] sm:h-[41px] sm:w-[100px] sm:pt-[7px]"
-                style={{
-                  clipPath: "ellipse(50% 100% at 50% 100%)",
-                }}
+                className="absolute -top-[18px] left-1/2 flex h-9 w-9 -translate-x-1/2 items-center justify-center rounded-full bg-white ring-[3px] ring-[#312354] shadow-[0_2px_8px_rgba(49,35,84,0.12)] sm:-top-[22px] sm:h-11 sm:w-11 sm:ring-4"
               >
                 <svg
                   viewBox="0 0 24 24"
                   fill="none"
                   aria-hidden="true"
-                  className="h-[19px] w-[19px] stroke-[#312354] [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.35] sm:h-[23px] sm:w-[23px]"
+                  className="h-[18px] w-[18px] stroke-[#312354] [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.75] sm:h-[22px] sm:w-[22px]"
                 >
                   {feature.icon}
                 </svg>
               </span>
-              <h3 className="mt-1 text-[9px] font-bold leading-tight text-[#312354] min-[390px]:text-[10px] sm:whitespace-nowrap sm:text-[12px] md:text-[14px] lg:text-base">
+              <h3 className="text-balance text-[11px] font-bold leading-[1.35] text-[#312354] min-[390px]:text-[12px] sm:whitespace-nowrap sm:text-[13px] md:text-[14px] lg:text-base">
                 {feature.title}
               </h3>
             </article>

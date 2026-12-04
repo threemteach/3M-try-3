@@ -4,9 +4,21 @@
 }
 
 .stage {
+  position: relative;
+  isolation: isolate;
   display: grid;
   align-items: center;
   padding: 4rem 1.5rem;
+}
+
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(145deg, rgb(48 36 81 / 20%), rgb(145 116 175 / 10%) 45%, transparent 85%);
+  mask: url("/project-logo-outline.svg") center / clamp(13rem, 32%, 25rem) auto repeat;
 }
 
 .copy {
@@ -36,19 +48,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .band[data-pinned]::after {
-    content: "";
-    display: block;
-    height: max(42rem, 120svh);
-  }
-
-  .band[data-pinned] .stage {
-    position: sticky;
-    top: 0;
-    min-height: 100svh;
-  }
-
-  .band[data-pinned] .copy > span {
+  .copy > span {
     /* Four adjacent words share the fade. */
     opacity: clamp(0.5, calc(0.5 + (var(--read-position, 0) - var(--word)) * 0.125), 1);
   }
