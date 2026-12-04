@@ -562,6 +562,51 @@ html[dir='rtl'] .runway-intro h2,html[dir='rtl'] .runway-outro h3 { font: 700 40
 
 /* Only the card deck pins; the following section remains in document flow. */
 .services-stack-intro { display: flow-root; padding-bottom: 0; }
+.method-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  max-width: 960px;
+  margin: 2rem auto 0;
+  overflow: hidden;
+  border-radius: 24px;
+  background: #302451;
+  color: white;
+  text-align: start;
+}
+.method-feature h3 {
+  margin: 0;
+  padding: 1.5rem 1.25rem 0;
+  font-size: 1.875rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.method-art {
+  position: relative;
+  align-self: stretch;
+  grid-row: 3;
+  min-height: clamp(15rem, 76vw, 22rem);
+  background: #d3c6e2;
+  border-start-start-radius: 40% 22%;
+}
+.method-art img {
+  transform: scale(1.35);
+  pointer-events: none;
+}
+.method-feature p {
+  grid-column: 1 / -1;
+  padding: 1rem 1.25rem 1.5rem;
+  color: #f5f0fa;
+  font-size: 1rem;
+  line-height: 1.85;
+  text-wrap: pretty;
+}
+@media (min-width: 640px) {
+  .method-feature { grid-template-columns: minmax(0, 1fr) 43%; margin-top: 3rem; }
+  .method-feature h3 { align-self: end; padding: 2.5rem 2.5rem .625rem; font-size: 3rem; }
+  .method-feature p { grid-column: 1; align-self: start; padding: 0 2.5rem 2.5rem; font-size: 1.125rem; }
+  .method-art { grid-area: 1 / 2 / span 2; min-height: 20rem; border-radius: 0; border-end-start-radius: 75%; }
+}
 .service-cards-region { padding-bottom: 24px; }
 .service-carousel { padding-top: 48px; }
 .service-carousel-deck {

@@ -106,31 +106,22 @@ export default function WhatWeDo() {
           </Link>
         </nav>
 
-        <div
-          dir="ltr"
-          className="relative mx-auto mb-8 mt-10 h-[255px] w-full max-w-[980px] min-[400px]:h-[285px] sm:mb-24 sm:mt-12 sm:h-[350px] lg:mb-28 lg:mt-14 lg:h-[370px]"
-        >
-          <div className="absolute right-[-12px] top-[14px] z-20 h-[215px] w-[225px] min-[400px]:right-0 min-[400px]:top-[16px] min-[400px]:h-[250px] min-[400px]:w-[270px] sm:top-0 sm:h-[330px] sm:w-[400px] lg:h-[360px] lg:w-[440px]">
-            <div className="absolute bottom-[3px] right-[5px] h-[185px] w-[185px] rounded-full bg-white shadow-[0_28px_42px_rgba(48,36,81,.10)] min-[400px]:right-[8px] min-[400px]:h-[215px] min-[400px]:w-[215px] sm:bottom-[8px] sm:right-[12px] sm:h-[305px] sm:w-[305px] lg:h-[335px] lg:w-[335px]" />
+        <article className="method-feature">
+          <h3>Our approach</h3>
+          <div className="method-art">
             <Image
               src="/what we do char.png"
-              alt="3M tech character"
+              alt=""
               fill
-              sizes="(max-width: 399px) 245px, (max-width: 639px) 270px, (max-width: 1023px) 400px, 440px"
-              className="object-contain object-bottom"
+              sizes="(max-width: 639px) calc(100vw - 2rem), (max-width: 992px) 43vw, 414px"
+              className="object-contain"
             />
           </div>
-
-          <div className="approach-card absolute left-0 top-[92px] z-10 min-h-[108px] w-[78%] rounded-[16px] bg-[#302451] px-4 py-4 text-left text-white shadow-[0_10px_0_#876dca,0_20px_0_rgba(135,109,202,.42)] min-[400px]:top-[108px] min-[400px]:min-h-[124px] min-[400px]:w-[76%] min-[400px]:px-5 min-[400px]:py-5 sm:top-[128px] sm:min-h-0 sm:w-[78%] sm:rounded-[22px] sm:px-8 sm:py-7 sm:shadow-[0_12px_0_#876dca,0_24px_0_rgba(135,109,202,.42)] md:w-[75%] lg:top-[146px] lg:w-[74%] lg:px-10">
-            <p className="approach-label text-[9px] font-bold text-[#c9b8ef] min-[400px]:text-[11px] sm:text-[15px]">
-              Our approach
-            </p>
-            <p className="approach-copy mt-1 max-w-[510px] pr-[72px] text-[7px] font-bold leading-[1.7] min-[360px]:pr-[88px] min-[400px]:mt-1.5 min-[400px]:pr-[102px] min-[400px]:text-[8px] sm:mt-3 sm:pr-20 sm:text-[12px] sm:leading-6 lg:pr-16 lg:text-[13px] lg:leading-7">
-              No random AI design directions—every product decision is intentional,
-              researched, and connected to the client&apos;s business.
-            </p>
-          </div>
-        </div>
+          <p>
+            No random AI design directions—every product decision is intentional,
+            researched, and connected to the client&apos;s business.
+          </p>
+        </article>
 
         {/* Service Cards */}
       </div>
