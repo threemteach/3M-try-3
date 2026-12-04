@@ -6,7 +6,7 @@ import { faqItems, teamMembers } from "@/lib/aboutData";
 import { SITE_NAME, SITE_URL } from "@/lib/constants";
 import JsonLd from "@/components/JsonLd";
 import { localizedAlternates } from "@/lib/seo";
-import { Plus } from "lucide-react";
+import { CalendarDays, Globe2, Layers, Plus, Timer } from "lucide-react";
 import HeroLogoBackground from "@/components/HeroLogoBackground";
 
 export const metadata: Metadata = {
@@ -186,16 +186,25 @@ export default function About() {
                 the region while building to modern international standards.
               </p>
             </div>
-            <dl className="grid grid-cols-2 gap-4">
-              {[
-                ["1–4", "Weeks for most projects"],
-                ["2", "Weeks for a focused MVP"],
-                ["5", "Core digital services"],
-                ["Egypt & United Arab Emirates", "Primary markets served"],
-              ].map(([value, label]) => (
-                <div key={label} className="rounded-[24px] bg-white p-5 shadow-[0_9px_0_#a78be3] sm:p-7">
-                  <dt className={`${label === "Primary markets served" ? "text-[24px] leading-snug sm:text-[30px]" : "text-[42px] leading-none sm:text-[54px]"} [font-family:MedulaOne]`}>{value}</dt>
-                  <dd className="mt-2 text-xs font-semibold leading-5 text-[#6c6479] sm:text-sm">{label}</dd>
+            <dl className="about-stats grid auto-rows-fr grid-cols-2 gap-3 sm:gap-4">
+              {([
+                ["1–4", "Weeks for most projects", CalendarDays],
+                ["2", "Weeks for a focused MVP", Timer],
+                ["5", "Core digital services", Layers],
+                ["Egypt & United Arab Emirates", "Primary markets served", Globe2],
+              ] as const).map(([value, label, Icon]) => (
+                <div key={label} className="flex min-w-0 flex-col items-center justify-between gap-2 bg-white px-3 py-4 text-center sm:p-5">
+                  <dt className="contents">
+                    <span className="grid size-8 place-items-center rounded-full bg-[#f0ecf6] text-[#695486]" aria-hidden="true"><Icon size={17} /></span>
+                    <span className="text-balance text-xs font-semibold leading-5 text-[#655a75] sm:text-sm">{label}</span>
+                  </dt>
+                  <dd className="my-auto text-balance">
+                    {label === "Primary markets served" ? (
+                      <span dir="auto" className="text-lg font-semibold leading-snug sm:text-2xl">{value}</span>
+                    ) : (
+                      <span dir="ltr" className="about-stat-number inline-block text-[38px] sm:text-5xl">{value}</span>
+                    )}
+                  </dd>
                 </div>
               ))}
             </dl>

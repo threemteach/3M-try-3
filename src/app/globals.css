@@ -290,7 +290,11 @@ html[dir="rtl"] .service-page h2 { font-size: 24px; line-height: 1.8; }
 .about-page h2 { font-size: 38px; line-height: 1.15; }
 .about-page p { text-wrap: pretty; }
 .about-page [class*="tracking-"] { letter-spacing: 0; }
-.about-page dl > div { border-radius: 8px; box-shadow: none; border-bottom: 3px solid #a78be3; }
+.about-page .about-stats > div {
+  border: 1px solid #e3ddeb;
+  border-radius: 16px;
+  box-shadow: 0 3px 12px rgb(48 36 81 / 5%);
+}
 .about-page > section:nth-of-type(3) { padding-top: 12px; }
 .about-page > section:nth-of-type(3) article,
 .about-page > section:nth-of-type(5) article {
@@ -668,6 +672,10 @@ html[dir='rtl'] .runway-intro h2,html[dir='rtl'] .runway-outro h3 { font: 700 40
   left: 50%;
   transform: translate(-50%, -50%);
   font-size: 3rem;
+}
+
+.service-scope-number,
+.about-stat-number {
   font-weight: 900;
   line-height: 1;
   font-variant-numeric: tabular-nums;
