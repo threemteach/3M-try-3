@@ -18,6 +18,10 @@ export type Project = {
   longDescription: string;
   coverImagePath: string;
   image: string;
+  desktopPreviewPath: string;
+  desktopPreviewImage: string;
+  mobilePreviewPath: string;
+  mobilePreviewImage: string;
   galleryPaths: string[];
   gallery: string[];
   tags: string[];
@@ -42,6 +46,8 @@ type ProjectRow = {
   description: string;
   long_description: string;
   cover_image_path: string;
+  desktop_preview_path?: string | null;
+  mobile_preview_path?: string | null;
   gallery_paths: string[];
   tags: string[];
   features: ProjectFeature[];
@@ -73,6 +79,8 @@ function getPublicImageUrl(path: string) {
 }
 
 export function mapProject(row: ProjectRow, locale: "en" | "ar" = "en"): Project {
+  const desktopPreviewPath = row.desktop_preview_path ?? "";
+  const mobilePreviewPath = row.mobile_preview_path ?? "";
   const project: Project = {
     id: row.id,
     slug: row.slug,
@@ -82,6 +90,10 @@ export function mapProject(row: ProjectRow, locale: "en" | "ar" = "en"): Project
     longDescription: row.long_description,
     coverImagePath: row.cover_image_path,
     image: getPublicImageUrl(row.cover_image_path),
+    desktopPreviewPath,
+    desktopPreviewImage: getPublicImageUrl(desktopPreviewPath),
+    mobilePreviewPath,
+    mobilePreviewImage: getPublicImageUrl(mobilePreviewPath),
     galleryPaths: row.gallery_paths ?? [],
     gallery: (row.gallery_paths ?? []).map(getPublicImageUrl),
     tags: row.tags ?? [],

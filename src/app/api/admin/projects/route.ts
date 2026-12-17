@@ -1,38 +1,17 @@
 import { randomUUID } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
 import { ZodError } from "zod";
 import { requireAdminApi } from "@/lib/api-security";
+import { parseProjectFormData } from "@/lib/project-validation";
 import {
-  parseProjectFormData,
-  validateImage,
-} from "@/lib/project-validation";
+  buildProjectPayload,
+  isMissingPreviewColumnError,
+  refreshProjectPages,
+  resolveOptionalImage,
+  uploadProjectImage,
+} from "@/lib/project-storage";
 
 export const runtime = "nodejs";
-
-function safeExtension(file: File) {
-  const byType: Record<string, string> = {
-    "image/jpeg": "jpg",
-    "image/png": "png",
-    "image/webp": "webp",
-    "image/avif": "avif",
-  };
-  return byType[file.type] ?? "bin";
-}
-
-async function uploadImage(
-  supabase: Awaited<ReturnType<typeof import("@/lib/supabase/server").createClient>>,
-  file: File,
-  folder: string
-) {
-  validateImage(file);
-  const path = `${folder}/${randomUUID()}.${safeExtension(file)}`;
-  const { error } = await supabase.storage
-    .from("project-images")
-    .upload(path, file, { contentType: file.type, cacheControl: "31536000", upsert: false });
-  if (error) throw new Error(`Image upload failed: ${error.message}`);
-  return path;
-}
 
 export async function POST(request: NextRequest) {
   try {
@@ -52,8 +31,26 @@ export async function POST(request: NextRequest) {
     const uploadedPaths: string[] = [];
 
     try {
-      const coverPath = await uploadImage(auth.supabase, coverFile, folder);
+      const coverPath = await uploadProjectImage(auth.supabase, coverFile, folder);
       uploadedPaths.push(coverPath);
+
+      const unusedRemoved: string[] = [];
+      const desktopPreviewPath = await resolveOptionalImage(
+        auth.supabase,
+        formData.get("desktopPreviewImage"),
+        null,
+        folder,
+        uploadedPaths,
+        unusedRemoved
+      );
+      const mobilePreviewPath = await resolveOptionalImage(
+        auth.supabase,
+        formData.get("mobilePreviewImage"),
+        null,
+        folder,
+        uploadedPaths,
+        unusedRemoved
+      );
 
       const galleryFiles = formData
         .getAll("galleryImages")
@@ -64,39 +61,47 @@ export async function POST(request: NextRequest) {
 
       const galleryPaths: string[] = [];
       for (const file of galleryFiles) {
-        const path = await uploadImage(auth.supabase, file, folder);
+        const path = await uploadProjectImage(auth.supabase, file, folder);
         uploadedPaths.push(path);
         galleryPaths.push(path);
       }
 
-      const { data, error } = await auth.supabase
+      const payload = buildProjectPayload(
+        input,
+        coverPath,
+        desktopPreviewPath,
+        mobilePreviewPath,
+        galleryPaths
+      );
+
+      let { data, error } = await auth.supabase
         .from("projects")
-        .insert({
-          slug: input.slug,
-          title: input.title,
-          category: input.category,
-          description: input.description,
-          long_description: input.longDescription,
-          cover_image_path: coverPath,
-          gallery_paths: galleryPaths,
-          tags: input.tags,
-          features: input.features,
-          description_ar: input.descriptionAr,
-          long_description_ar: input.longDescriptionAr,
-          features_ar: input.featuresAr,
-          live_url: input.liveUrl,
-          completion_date: input.completionDate,
-          client: input.client,
-          display_order: input.displayOrder,
-          is_published: input.isPublished,
-        })
+        .insert(payload)
         .select("id, slug")
         .single();
 
+      if (error && isMissingPreviewColumnError(error.message)) {
+        if (desktopPreviewPath || mobilePreviewPath) {
+          throw new Error(
+            "Run supabase/project-previews.sql in Supabase SQL Editor before saving desktop or mobile preview images."
+          );
+        }
+        const {
+          desktop_preview_path: _d,
+          mobile_preview_path: _m,
+          ...legacyPayload
+        } = payload;
+        void _d;
+        void _m;
+        ({ data, error } = await auth.supabase
+          .from("projects")
+          .insert(legacyPayload)
+          .select("id, slug")
+          .single());
+      }
+
       if (error) throw new Error(error.message);
-      revalidatePath("/");
-      revalidatePath("/projects");
-      revalidatePath("/sitemap.xml");
+      refreshProjectPages(input.slug);
       return NextResponse.json({ project: data }, { status: 201 });
     } catch (error) {
       if (uploadedPaths.length) {

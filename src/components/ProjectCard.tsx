@@ -6,11 +6,13 @@ import type { Project } from "@/lib/projects";
 import { useLanguage } from "./LanguageProvider";
 import ProjectPreview from "./ProjectPreview";
 
-export default function ProjectCard({ project }: { project: Project; index: number; active?: boolean }) {
+export default function ProjectCard({ project, index }: { project: Project; index: number; active?: boolean }) {
   const { isArabic } = useLanguage();
   const href = `${isArabic ? "/ar" : ""}/projects/${project.slug}`;
   return <article className="showcase-project">
-    <ProjectPreview project={project} />
+    <Link href={href} aria-label={project.title}>
+      <ProjectPreview project={project} eager={index < 2} />
+    </Link>
     <div className="showcase-info">
       <div className="showcase-name" dir={/[\u0600-\u06ff]/.test(project.title) ? "rtl" : "ltr"}>
         <h3><Link href={href}>{project.title}</Link></h3>

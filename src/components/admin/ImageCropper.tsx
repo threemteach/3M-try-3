@@ -5,14 +5,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
 type ImageCropperProps = {
   file: File;
   aspect: number;
+  outputWidth?: number;
   title: string;
   onCancel: () => void;
   onSave: (file: File) => void;
 };
 
-const OUTPUT_WIDTH = 1600;
+const DEFAULT_OUTPUT_WIDTH = 1600;
 
-export default function ImageCropper({ file, aspect, title, onCancel, onSave }: ImageCropperProps) {
+export default function ImageCropper({ file, aspect, outputWidth = DEFAULT_OUTPUT_WIDTH, title, onCancel, onSave }: ImageCropperProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imageRef = useRef<HTMLImageElement | null>(null);
   const [sourceUrl, setSourceUrl] = useState("");
@@ -22,6 +23,10 @@ export default function ImageCropper({ file, aspect, title, onCancel, onSave }: 
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    setZoom(1);
+    setHorizontal(0);
+    setVertical(0);
+    setReady(false);
     const url = URL.createObjectURL(file);
     setSourceUrl(url);
     return () => URL.revokeObjectURL(url);
@@ -32,24 +37,24 @@ export default function ImageCropper({ file, aspect, title, onCancel, onSave }: 
     const image = imageRef.current;
     if (!canvas || !image || !image.naturalWidth || !image.naturalHeight) return;
 
-    const outputHeight = Math.round(OUTPUT_WIDTH / aspect);
-    canvas.width = OUTPUT_WIDTH;
+    const outputHeight = Math.round(outputWidth / aspect);
+    canvas.width = outputWidth;
     canvas.height = outputHeight;
 
-    const baseScale = Math.max(OUTPUT_WIDTH / image.naturalWidth, outputHeight / image.naturalHeight);
+    const baseScale = Math.max(outputWidth / image.naturalWidth, outputHeight / image.naturalHeight);
     const scale = baseScale * zoom;
     const width = image.naturalWidth * scale;
     const height = image.naturalHeight * scale;
-    const overflowX = Math.max(0, width - OUTPUT_WIDTH);
+    const overflowX = Math.max(0, width - outputWidth);
     const overflowY = Math.max(0, height - outputHeight);
     const x = -overflowX / 2 + (horizontal / 100) * (overflowX / 2);
     const y = -overflowY / 2 + (vertical / 100) * (overflowY / 2);
     const context = canvas.getContext("2d");
     if (!context) return;
-    context.clearRect(0, 0, OUTPUT_WIDTH, outputHeight);
+    context.clearRect(0, 0, outputWidth, outputHeight);
     context.drawImage(image, x, y, width, height);
     setReady(true);
-  }, [aspect, horizontal, vertical, zoom]);
+  }, [aspect, horizontal, outputWidth, vertical, zoom]);
 
   useEffect(() => {
     draw();
@@ -82,7 +87,10 @@ export default function ImageCropper({ file, aspect, title, onCancel, onSave }: 
           <button type="button" onClick={onCancel} className="rounded-full bg-[#302451]/8 px-4 py-2 text-xs font-bold text-[#302451]">Cancel</button>
         </div>
 
-        <div className="mt-5 overflow-hidden rounded-2xl bg-[#171024]" style={{ aspectRatio: String(aspect) }}>
+        <div
+          className="mx-auto mt-5 w-full overflow-hidden rounded-2xl bg-[#171024]"
+          style={{ aspectRatio: String(aspect), maxWidth: `calc(50vh * ${aspect})` }}
+        >
           {sourceUrl && (
             // The source is a local object URL, so Next/Image optimization does not apply.
             // eslint-disable-next-line @next/next/no-img-element

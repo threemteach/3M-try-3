@@ -30,6 +30,8 @@ export const projectInputSchema = z.object({
   longDescriptionAr: z.string().trim().min(20).max(5000),
   featuresAr: z.array(featureSchema).max(12),
   existingCoverPath: z.string().max(500).nullable(),
+  existingDesktopPreviewPath: z.string().max(500).nullable(),
+  existingMobilePreviewPath: z.string().max(500).nullable(),
   existingGalleryPaths: z.array(z.string().max(500)).max(20),
 });
 
@@ -64,6 +66,8 @@ export function parseProjectFormData(formData: FormData): ProjectInput {
     longDescriptionAr: formData.get("longDescriptionAr"),
     featuresAr: parseJsonArray(formData.get("featuresAr"), "Arabic features"),
     existingCoverPath: formData.get("existingCoverPath") || null,
+    existingDesktopPreviewPath: formData.get("existingDesktopPreviewPath") || null,
+    existingMobilePreviewPath: formData.get("existingMobilePreviewPath") || null,
     existingGalleryPaths: parseJsonArray(
       formData.get("existingGalleryPaths"),
       "Gallery"

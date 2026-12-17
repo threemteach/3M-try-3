@@ -10,7 +10,21 @@ import ImageCropper from "@/components/admin/ImageCropper";
 const emptyFeature: ProjectFeature = { icon: "star", title: "", description: "" };
 
 type PendingImage = { id: string; file: File; preview: string };
-type CropRequest = { kind: "cover" | "gallery"; file: File; remaining?: File[] };
+type CropRequest = {
+  kind: "cover" | "desktop" | "mobile" | "gallery";
+  file: File;
+  remaining?: File[];
+};
+
+const cropConfig: Record<
+  CropRequest["kind"],
+  { aspect: number; outputWidth: number; title: string }
+> = {
+  cover: { aspect: 16 / 11, outputWidth: 1600, title: "Crop cover image" },
+  desktop: { aspect: 1440 / 760, outputWidth: 1600, title: "Crop desktop preview" },
+  mobile: { aspect: 440 / 956, outputWidth: 880, title: "Crop mobile preview" },
+  gallery: { aspect: 16 / 10, outputWidth: 1600, title: "Crop gallery image" },
+};
 
 function TranslateButton({ loading, onClick }: { loading: boolean; onClick: () => void }) {
   return <button type="button" disabled={loading} onClick={onClick} className="rounded-full bg-[#302451]/10 px-3 py-1 text-[10px] font-bold text-[#302451] hover:bg-[#302451]/15 disabled:opacity-50">{loading ? "Translating…" : "Auto translate"}</button>;
@@ -43,9 +57,17 @@ export default function ProjectForm({ project }: { project?: Project }) {
   const [galleryPaths, setGalleryPaths] = useState(project?.galleryPaths ?? []);
   const [coverPreview, setCoverPreview] = useState(project?.image ?? "");
   const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [desktopPreview, setDesktopPreview] = useState(project?.desktopPreviewImage ?? "");
+  const [existingDesktopPath, setExistingDesktopPath] = useState(project?.desktopPreviewPath ?? "");
+  const [desktopFile, setDesktopFile] = useState<File | null>(null);
+  const [mobilePreview, setMobilePreview] = useState(project?.mobilePreviewImage ?? "");
+  const [existingMobilePath, setExistingMobilePath] = useState(project?.mobilePreviewPath ?? "");
+  const [mobileFile, setMobileFile] = useState<File | null>(null);
   const [galleryFiles, setGalleryFiles] = useState<PendingImage[]>([]);
   const [cropRequest, setCropRequest] = useState<CropRequest | null>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
+  const desktopInputRef = useRef<HTMLInputElement>(null);
+  const mobileInputRef = useRef<HTMLInputElement>(null);
   const galleryInputRef = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -68,10 +90,17 @@ export default function ProjectForm({ project }: { project?: Project }) {
 
   function acceptCrop(file: File) {
     if (!cropRequest) return;
-    if (cropRequest.kind === "cover") {
-      if (coverPreview.startsWith("blob:")) URL.revokeObjectURL(coverPreview);
-      setCoverFile(file);
-      setCoverPreview(URL.createObjectURL(file));
+    const singleSlots = {
+      cover: { preview: coverPreview, setPreview: setCoverPreview, setFile: setCoverFile },
+      desktop: { preview: desktopPreview, setPreview: setDesktopPreview, setFile: setDesktopFile },
+      mobile: { preview: mobilePreview, setPreview: setMobilePreview, setFile: setMobileFile },
+    };
+
+    if (cropRequest.kind !== "gallery") {
+      const slot = singleSlots[cropRequest.kind];
+      if (slot.preview.startsWith("blob:")) URL.revokeObjectURL(slot.preview);
+      slot.setFile(file);
+      slot.setPreview(URL.createObjectURL(file));
       setCropRequest(null);
       return;
     }
@@ -82,6 +111,17 @@ export default function ProjectForm({ project }: { project?: Project }) {
     ]);
     const remaining = cropRequest.remaining ?? [];
     setCropRequest(remaining.length ? { kind: "gallery", file: remaining[0], remaining: remaining.slice(1) } : null);
+  }
+
+  function clearPreviewSlot(kind: "desktop" | "mobile") {
+    const slot =
+      kind === "desktop"
+        ? { preview: desktopPreview, setPreview: setDesktopPreview, setFile: setDesktopFile, setExisting: setExistingDesktopPath }
+        : { preview: mobilePreview, setPreview: setMobilePreview, setFile: setMobileFile, setExisting: setExistingMobilePath };
+    if (slot.preview.startsWith("blob:")) URL.revokeObjectURL(slot.preview);
+    slot.setPreview("");
+    slot.setFile(null);
+    slot.setExisting("");
   }
 
   function removeGalleryFile(id: string) {
@@ -142,10 +182,16 @@ export default function ProjectForm({ project }: { project?: Project }) {
     formData.set("featuresAr", JSON.stringify(featuresAr));
     formData.set("existingGalleryPaths", JSON.stringify(galleryPaths));
     formData.set("existingCoverPath", project?.coverImagePath ?? "");
+    formData.set("existingDesktopPreviewPath", existingDesktopPath);
+    formData.set("existingMobilePreviewPath", existingMobilePath);
     formData.set("isPublished", formData.get("isPublished") ? "true" : "false");
     formData.delete("coverImage");
+    formData.delete("desktopPreviewImage");
+    formData.delete("mobilePreviewImage");
     formData.delete("galleryImages");
     if (coverFile) formData.append("coverImage", coverFile);
+    if (desktopFile) formData.append("desktopPreviewImage", desktopFile);
+    if (mobileFile) formData.append("mobilePreviewImage", mobileFile);
     galleryFiles.forEach((image) => formData.append("galleryImages", image.file));
 
     const response = await fetch(
@@ -280,11 +326,47 @@ export default function ProjectForm({ project }: { project?: Project }) {
         <section className="rounded-[26px] border border-white bg-white/75 p-5 shadow-sm backdrop-blur-xl">
           <h2 className="text-base font-bold">Cover image</h2>
           <div className="relative mt-4 aspect-[16/11] overflow-hidden rounded-2xl bg-[#302451]/8">
-            {coverPreview ? <Image src={coverPreview} alt="Cover preview" fill className="object-cover object-top" /> : <div className="flex h-full items-center justify-center text-xs text-[#302451]/45">Image preview</div>}
+            {coverPreview ? <Image src={coverPreview} unoptimized={coverPreview.startsWith("blob:")} alt="Cover preview" fill className="object-cover object-top" /> : <div className="flex h-full items-center justify-center text-xs text-[#302451]/45">Image preview</div>}
           </div>
           <input ref={coverInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only" onChange={(event) => { const file = event.target.files?.[0]; if (file) setCropRequest({ kind: "cover", file }); event.currentTarget.value = ""; }} />
           <button type="button" onClick={() => coverInputRef.current?.click()} className="mt-4 w-full rounded-full bg-[#302451] px-4 py-2.5 text-xs font-bold text-white">{coverPreview ? "Replace & crop cover" : "Choose & crop cover"}</button>
           <p className="mt-2 text-[10px] leading-4 text-[#625b70]">JPG, PNG, WebP, or AVIF. Maximum 6 MB. Crop ratio: 16:11.</p>
+        </section>
+
+        <section className="rounded-[26px] border border-white bg-white/75 p-5 shadow-sm backdrop-blur-xl">
+          <h2 className="text-base font-bold">Card previews (Outer showcase)</h2>
+          <p className="mt-1 text-[10px] leading-4 text-[#625b70]">Shown only in the desktop and phone frames on the homepage and projects cards — not inside the project gallery.</p>
+
+          <div className="mt-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold">Desktop image</span>
+              <span className="text-[10px] text-[#625b70]">1440×760</span>
+            </div>
+            <div className="relative mt-2 aspect-[1440/760] overflow-hidden rounded-xl border border-[#302451]/15 bg-[#302451]/8">
+              {desktopPreview ? <Image src={desktopPreview} unoptimized={desktopPreview.startsWith("blob:")} alt="Desktop card preview" fill className="object-cover object-top" /> : <div className="flex h-full items-center justify-center px-3 text-center text-[11px] text-[#302451]/45">Falls back to cover image if empty</div>}
+            </div>
+            <input ref={desktopInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only" onChange={(event) => { const file = event.target.files?.[0]; if (file) setCropRequest({ kind: "desktop", file }); event.currentTarget.value = ""; }} />
+            <div className="mt-2.5 flex gap-2">
+              <button type="button" onClick={() => desktopInputRef.current?.click()} className="flex-1 rounded-full bg-[#302451] px-4 py-2 text-xs font-bold text-white">{desktopPreview ? "Replace desktop" : "Upload desktop"}</button>
+              {desktopPreview && <button type="button" onClick={() => clearPreviewSlot("desktop")} className="rounded-full bg-red-50 px-3.5 py-2 text-xs font-bold text-red-700">Remove</button>}
+            </div>
+          </div>
+
+          <div className="mt-5 border-t border-[#302451]/10 pt-5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold">Mobile responsive image</span>
+              <span className="text-[10px] text-[#625b70]">440×956</span>
+            </div>
+            <div className="relative mx-auto mt-3 aspect-[440/956] w-28 overflow-hidden rounded-[20px] border-[3px] border-[#18171a] bg-[#302451]/8 shadow-sm">
+              {mobilePreview ? <Image src={mobilePreview} unoptimized={mobilePreview.startsWith("blob:")} alt="Mobile responsive card preview" fill className="object-cover object-top" /> : <div className="flex h-full items-center justify-center px-2 text-center text-[10px] text-[#302451]/45">Mobile screen</div>}
+              <span aria-hidden="true" className="pointer-events-none absolute top-[5%] left-1/2 h-[3%] w-1/4 -translate-x-1/2 rounded-full bg-[#111]" />
+            </div>
+            <input ref={mobileInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only" onChange={(event) => { const file = event.target.files?.[0]; if (file) setCropRequest({ kind: "mobile", file }); event.currentTarget.value = ""; }} />
+            <div className="mt-3 flex gap-2">
+              <button type="button" onClick={() => mobileInputRef.current?.click()} className="flex-1 rounded-full bg-[#302451] px-4 py-2 text-xs font-bold text-white">{mobilePreview ? "Replace mobile" : "Upload mobile"}</button>
+              {mobilePreview && <button type="button" onClick={() => clearPreviewSlot("mobile")} className="rounded-full bg-red-50 px-3.5 py-2 text-xs font-bold text-red-700">Remove</button>}
+            </div>
+          </div>
         </section>
 
         <section className="rounded-[26px] border border-white bg-white/75 p-5 shadow-sm backdrop-blur-xl">
@@ -329,7 +411,15 @@ export default function ProjectForm({ project }: { project?: Project }) {
         </button>
       </aside>
       {cropRequest && (
-        <ImageCropper file={cropRequest.file} aspect={cropRequest.kind === "cover" ? 16 / 11 : 16 / 10} title={cropRequest.kind === "cover" ? "Crop cover image" : "Crop gallery image"} onCancel={() => setCropRequest(null)} onSave={acceptCrop} />
+        <ImageCropper
+          key={`${cropRequest.kind}-${cropRequest.file.name}-${cropRequest.file.size}`}
+          file={cropRequest.file}
+          aspect={cropConfig[cropRequest.kind].aspect}
+          outputWidth={cropConfig[cropRequest.kind].outputWidth}
+          title={cropConfig[cropRequest.kind].title}
+          onCancel={() => setCropRequest(null)}
+          onSave={acceptCrop}
+        />
       )}
     </form>
   );
