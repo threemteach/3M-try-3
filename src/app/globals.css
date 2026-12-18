@@ -162,8 +162,7 @@ body main:not(.admin-workspace main) article {
   border-color: #ffffff55;
 }
 .catalog-templates.pricing-future article a + a:hover { background: #ffffff12; }
-.about-page .about-team > a,
-.about-page .about-team > article,
+.about-page .founders-radial-card,
 .about-page dl > div,
 .about-page details,
 .service-page > section:nth-of-type(2) .backdrop-blur-xl,
@@ -300,10 +299,65 @@ html[dir="rtl"] .service-page h2 { font-size: 24px; line-height: 1.8; }
 .about-page > section:nth-of-type(5) article {
   border-radius: 24px; padding: 36px 24px 24px;
 }
-.about-team > a, .about-team > article { border-radius: 8px; padding: 24px; text-align: center; }
-.about-team :is(h3, p) { text-align: center; }
-.about-team h3 { margin-top: 0; font-size: 20px; line-height: 1.5; }
-.about-team p { margin-top: 6px; font-size: 13px; line-height: 1.7; color: #e0d8ec; }
+.founders-radial-stage {
+  display: grid;
+  place-items: center;
+  padding-block: 36px 46px;
+  --spread: 0;
+  --radial-x: clamp(120px, 32vw, 180px);
+  --radial-y: 22px;
+  --radial-angle: 11deg;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+.founders-radial-card {
+  grid-area: 1 / 1;
+  width: min(70vw, 270px);
+  min-height: 220px;
+  padding: 24px;
+  text-align: center;
+  --s: var(--spread, 0);
+  --x: calc(var(--radial-slot, 0) * var(--radial-x) * var(--s));
+  --y: calc(var(--stack-depth, 0) * -14px * (1 - var(--s)) + var(--radial-abs, 0) * var(--radial-y) * var(--s));
+  --scale: calc((1 - var(--stack-depth, 0) * 0.055) * (1 - var(--s)) + (1 - var(--radial-abs, 0) * 0.11) * var(--s));
+  --rot: calc(var(--radial-slot, 0) * var(--radial-angle) * var(--s));
+  transform: translate3d(var(--x), var(--y), 0) scale(var(--scale)) rotate(var(--rot));
+  transform-origin: center 145%;
+  opacity: calc((1 - var(--stack-depth, 0) * 0.12) * (1 - var(--s)) + (1 - var(--radial-abs, 0) * 0.16) * var(--s));
+  will-change: transform, opacity;
+}
+.founders-radial-stage[data-settled="true"] .founders-radial-card {
+  transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease, border-color 320ms ease, background-color 320ms ease, box-shadow 320ms ease;
+}
+.founders-radial-card :is(h3, p) { text-align: center; }
+.founders-radial-card h3 { margin-top: 0; font-size: 20px; line-height: 1.5; }
+.founders-radial-card p { margin-top: 6px; font-size: 13px; line-height: 1.7; color: #e0d8ec; }
+@media (min-width: 640px) {
+  .founders-radial-stage {
+    --radial-x: clamp(190px, 27vw, 250px);
+    --radial-y: 26px;
+    --radial-angle: 13deg;
+  }
+  .founders-radial-card {
+    width: 265px;
+    min-height: 236px;
+  }
+}
+@media (min-width: 1024px) {
+  .founders-radial-stage {
+    --radial-x: 295px;
+    --radial-y: 34px;
+    --radial-angle: 14deg;
+  }
+  .founders-radial-card {
+    width: 300px;
+    min-height: 248px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .founders-radial-stage { --spread: 1; }
+  .founders-radial-stage[data-settled="true"] .founders-radial-card { transition: none; }
+}
 @media (max-width: 767px) {
   .about-page .about-hero-portrait img { height: 100%; width: 100%; object-fit: contain; }
 }
@@ -311,8 +365,8 @@ html[dir="rtl"] .service-page h2 { font-size: 24px; line-height: 1.8; }
 html[dir="rtl"] .about-page h1 { font-size: 32px; line-height: 1.65; }
 html[dir="rtl"] .about-page h2 { font-size: 25px; line-height: 1.7; }
 html[dir="rtl"] .about-page h3 { line-height: 1.7; }
-html[dir="rtl"] .about-team h3 { font-weight: 700; }
-html[dir="rtl"] .about-team p { font-weight: 500; }
+html[dir="rtl"] .founders-radial-card h3 { font-weight: 700; }
+html[dir="rtl"] .founders-radial-card p { font-weight: 500; }
 html[dir="rtl"] .about-story-section .about-story-copy { font-weight: 500; line-height: 2; }
 html[dir="rtl"] .about-story-section .about-stats :is(dt span:last-child, dd span:not(.about-stat-number)) { font-weight: 600; line-height: 1.65; }
 html[dir="rtl"] .about-page > section:first-of-type .text-center { text-align: start; }

@@ -1,19 +1,25 @@
 export const teamMembers = [
   {
     name: "Mohamed Ramy Elmagrby",
+    nameAr: "محمد رامي",
     jobTitle: "Co-Founder & Web Developer",
+    jobTitleAr: "شريك مؤسس ومطوّر ويب",
     instagram: "https://www.instagram.com/mohamed_ramy_30/",
     facebook: "https://www.facebook.com/share/1CRf823Fkg/",
   },
   {
     name: "Mahmoud Magdy Hussien",
+    nameAr: "محمود مجدي",
     jobTitle: "Co-Founder & Web Developer",
+    jobTitleAr: "شريك مؤسس ومطوّر ويب",
     instagram: "https://www.instagram.com/mv7mood_/",
     facebook: "https://www.facebook.com/share/1HCp9gXxKN/",
   },
   {
     name: "Moataz Gomaa",
+    nameAr: "معتز جمعة",
     jobTitle: "Co-Founder & Creative Designer",
+    jobTitleAr: "شريك مؤسس ومصمّم إبداعي",
     instagram: "https://www.instagram.com/mo3taz.v1/",
     facebook: "https://www.facebook.com/Mo3taz.gom3a",
   },

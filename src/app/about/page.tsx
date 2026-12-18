@@ -8,11 +8,7 @@ import JsonLd from "@/components/JsonLd";
 import { localizedAlternates } from "@/lib/seo";
 import { CalendarDays, Globe2, Layers, MapPin, Plus, Timer } from "lucide-react";
 import HeroLogoBackground from "@/components/HeroLogoBackground";
-import {
-  FacebookIcon,
-  InstagramIcon,
-  socialIconButtonClass,
-} from "@/components/SocialIcons";
+import FoundersCarousel from "@/components/FoundersCarousel";
 
 export const metadata: Metadata = {
   title: "About Us",
@@ -277,50 +273,13 @@ export default function About() {
         </div>
       </section>
 
-      <section className="bg-[#302451] px-4 py-20 text-white sm:px-8 sm:py-24">
+      <section className="overflow-x-clip bg-[#302451] px-4 py-20 text-white sm:px-8 sm:py-24">
         <div className="mx-auto max-w-[1120px]">
           <header className="text-center">
             <p className="text-sm font-bold uppercase tracking-[.25em] text-[#b8a1ed]">The people behind the work</p>
             <h2 className="mt-3 text-[48px] leading-none [font-family:MedulaOne] sm:text-[64px]">Meet the Founders</h2>
           </header>
-          <div className="about-team mt-10 grid grid-cols-1 gap-4 sm:grid-cols-3 md:gap-6">
-            {teamMembers.map((member) => (
-              <article
-                key={member.name}
-                className="flex min-w-0 flex-col items-center justify-between rounded-[16px] border border-white/15 bg-white/8 p-6 text-center sm:rounded-[22px] sm:p-7 md:rounded-[26px]"
-              >
-                <div>
-                  <h3 className="break-words text-lg font-bold text-white sm:text-xl">
-                    {member.name}
-                  </h3>
-                  <p className="mt-2 text-xs leading-5 text-white/75 sm:text-sm">
-                    {member.jobTitle}
-                  </p>
-                </div>
-
-                <nav aria-label="Social media" className="mt-5 flex items-center justify-center gap-4">
-                  <a
-                    href={member.instagram}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Instagram"
-                    className={socialIconButtonClass}
-                  >
-                    <InstagramIcon />
-                  </a>
-                  <a
-                    href={member.facebook}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Facebook"
-                    className={socialIconButtonClass}
-                  >
-                    <FacebookIcon />
-                  </a>
-                </nav>
-              </article>
-            ))}
-          </div>
+          <FoundersCarousel members={teamMembers} />
         </div>
       </section>
 
