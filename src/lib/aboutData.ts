@@ -2,16 +2,20 @@ export const teamMembers = [
   {
     name: "Mohamed Ramy Elmagrby",
     jobTitle: "Co-Founder & Web Developer",
+    instagram: "https://www.instagram.com/mohamed_ramy_30/",
+    facebook: "https://www.facebook.com/share/1CRf823Fkg/",
   },
   {
     name: "Mahmoud Magdy Hussien",
     jobTitle: "Co-Founder & Web Developer",
-    url: "https://mv7mood.vercel.app/",
+    instagram: "https://www.instagram.com/mv7mood_/",
+    facebook: "https://www.facebook.com/share/1HCp9gXxKN/",
   },
   {
     name: "Moataz Gomaa",
     jobTitle: "Co-Founder & Creative Designer",
-    url: "https://mo3tazv1.vercel.app/",
+    instagram: "https://www.instagram.com/mo3taz.v1/",
+    facebook: "https://www.facebook.com/Mo3taz.gom3a",
   },
 ];
 

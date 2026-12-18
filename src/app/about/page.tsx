@@ -6,8 +6,13 @@ import { faqItems, teamMembers } from "@/lib/aboutData";
 import { SITE_NAME, SITE_URL } from "@/lib/constants";
 import JsonLd from "@/components/JsonLd";
 import { localizedAlternates } from "@/lib/seo";
-import { CalendarDays, Globe2, Layers, Plus, Timer } from "lucide-react";
+import { CalendarDays, Globe2, Layers, MapPin, Plus, Timer } from "lucide-react";
 import HeroLogoBackground from "@/components/HeroLogoBackground";
+import {
+  FacebookIcon,
+  InstagramIcon,
+  socialIconButtonClass,
+} from "@/components/SocialIcons";
 
 export const metadata: Metadata = {
   title: "About Us",
@@ -165,44 +170,77 @@ export default function About() {
         </div>
       </section>
 
-      <section className="bg-[#f5f2f3] px-4 py-20 text-[#312354] sm:px-8 sm:py-24">
+      <section className="about-story-section bg-[#f5f2f3] px-4 py-16 text-[#312354] sm:px-8 sm:py-24">
         <div className="mx-auto max-w-[1120px]">
-          <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
-            <div>
-              <div className="flex items-center gap-4">
-                <h2 className="text-[44px] leading-none [font-family:MedulaOne] sm:text-[60px]">
+          <div className="grid items-stretch gap-6 lg:grid-cols-[1.12fr_.88fr] lg:gap-8">
+            <div className="about-story-card flex flex-col justify-between rounded-[26px] border border-[#e3ddeb] bg-white p-6 shadow-[0_14px_40px_rgba(49,35,84,0.06)] sm:rounded-[30px] sm:p-9 lg:p-10">
+              <div>
+                <span className="inline-flex items-center gap-2 rounded-full border border-[#e3ddeb] bg-[#f7f4fb] px-3.5 py-1.5 text-xs font-bold text-[#5c4584]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#7c5eb5]" aria-hidden="true" />
+                  <span>About 3M tech</span>
+                </span>
+
+                <h2 className="mt-5 text-[42px] leading-none [font-family:MedulaOne] sm:text-[56px]">
                   Built for Real Business
                 </h2>
-                <Flourish flip />
+                <span
+                  aria-hidden="true"
+                  className="mt-3 block h-[3px] w-14 rounded-full bg-gradient-to-r from-[#312354] to-[#9b7ede] rtl:bg-gradient-to-l"
+                />
+
+                <p className="about-story-copy mt-6 text-[15px] font-medium leading-8 text-[#3f3557] sm:text-[17px] sm:leading-8">
+                  We started 3M tech to close the gap between beautiful ideas and
+                  dependable software. Our team works from the first sketch through
+                  launch, helping clients make clearer product decisions and ship
+                  without unnecessary complexity.
+                </p>
               </div>
-              <p className="mt-6 text-[15px] leading-8 text-[#5f5770] sm:text-lg">
-                We started 3M tech to close the gap between beautiful ideas and
-                dependable software. Our team works from the first sketch through
-                launch, helping clients make clearer product decisions and ship
-                without unnecessary complexity.
-              </p>
-              <p className="mt-4 text-[15px] leading-8 text-[#5f5770] sm:text-lg">
-                Based in Egypt, we understand the needs of growing businesses in
-                the region while building to modern international standards.
-              </p>
+
+              <div className="mt-7 flex items-start gap-3.5 rounded-2xl border border-[#e6dff0] bg-[#f8f5fc] p-4 sm:p-5">
+                <span
+                  className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#312354] text-white shadow-sm"
+                  aria-hidden="true"
+                >
+                  <MapPin size={17} />
+                </span>
+                <p className="about-story-copy text-[14px] font-medium leading-7 text-[#4a3e63] sm:text-[15px] sm:leading-7">
+                  Based in Egypt, we understand the needs of growing businesses in
+                  the region while building to modern international standards.
+                </p>
+              </div>
             </div>
-            <dl className="about-stats grid auto-rows-fr grid-cols-2 gap-3 sm:gap-4">
+
+            <dl className="about-stats grid auto-rows-fr grid-cols-2 gap-3.5 sm:gap-4">
               {([
                 ["1–4", "Weeks for most projects", CalendarDays],
                 ["2", "Weeks for a focused MVP", Timer],
                 ["5", "Core digital services", Layers],
                 ["Egypt & United Arab Emirates", "Primary markets served", Globe2],
               ] as const).map(([value, label, Icon]) => (
-                <div key={label} className="flex min-w-0 flex-col items-center justify-between gap-2 bg-white px-3 py-4 text-center sm:p-5">
+                <div
+                  key={label}
+                  className="flex min-w-0 flex-col items-center justify-between gap-3 bg-white px-4 py-5 text-center transition-transform duration-300 hover:-translate-y-0.5 sm:p-6"
+                >
                   <dt className="contents">
-                    <span className="grid size-8 place-items-center rounded-full bg-[#f0ecf6] text-[#695486]" aria-hidden="true"><Icon size={17} /></span>
-                    <span className="text-balance text-xs font-semibold leading-5 text-[#655a75] sm:text-sm">{label}</span>
+                    <span
+                      className="order-1 grid size-10 place-items-center rounded-xl bg-[#f3eef9] text-[#5e448a]"
+                      aria-hidden="true"
+                    >
+                      <Icon size={19} />
+                    </span>
+                    <span className="order-3 text-balance text-xs font-semibold leading-5 text-[#5b506e] sm:text-sm">
+                      {label}
+                    </span>
                   </dt>
-                  <dd className="my-auto text-balance">
+                  <dd className="order-2 my-auto text-balance">
                     {label === "Primary markets served" ? (
-                      <span dir="auto" className="text-lg font-semibold leading-snug sm:text-2xl">{value}</span>
+                      <span dir="auto" className="block text-[15px] font-bold leading-snug text-[#312354] sm:text-lg">
+                        {value}
+                      </span>
                     ) : (
-                      <span dir="ltr" className="about-stat-number inline-block text-[38px] sm:text-5xl">{value}</span>
+                      <span dir="ltr" className="about-stat-number inline-block text-[40px] sm:text-[52px]">
+                        {value}
+                      </span>
                     )}
                   </dd>
                 </div>
@@ -246,33 +284,42 @@ export default function About() {
             <h2 className="mt-3 text-[48px] leading-none [font-family:MedulaOne] sm:text-[64px]">Meet the Founders</h2>
           </header>
           <div className="about-team mt-10 grid grid-cols-1 gap-4 sm:grid-cols-3 md:gap-6">
-            {teamMembers.map((member) => {
-              const initials = member.name.split(" ").map((part) => part[0]).slice(0, 2).join("");
-              const content = (
-                <>
-                  <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-white text-[20px] text-[#302451] [font-family:MedulaOne] sm:h-14 sm:w-14 sm:text-[25px] md:mx-0 md:h-20 md:w-20 md:text-[32px]">
-                    {initials}
-                  </span>
-                  <h3 className="mt-3 break-words text-[9px] font-bold leading-4 min-[390px]:text-[10px] sm:mt-4 sm:text-sm md:mt-5 md:text-xl">{member.name}</h3>
-                  <p className="mt-1 text-[8px] leading-3 text-white/65 sm:mt-2 sm:text-[11px] sm:leading-4 md:text-sm">{member.jobTitle}</p>
-                </>
-              );
-              return member.url ? (
-                <a
-                  key={member.name}
-                  href={member.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="min-w-0 rounded-[16px] border border-white/15 bg-white/8 p-2.5 text-center transition-transform hover:-translate-y-1 sm:rounded-[22px] sm:p-5 md:rounded-[26px] md:p-7 md:text-left"
-                >
-                  {content}
-                </a>
-              ) : (
-                <article key={member.name} className="min-w-0 rounded-[16px] border border-white/15 bg-white/8 p-2.5 text-center sm:rounded-[22px] sm:p-5 md:rounded-[26px] md:p-7 md:text-left">
-                  {content}
-                </article>
-              );
-            })}
+            {teamMembers.map((member) => (
+              <article
+                key={member.name}
+                className="flex min-w-0 flex-col items-center justify-between rounded-[16px] border border-white/15 bg-white/8 p-6 text-center sm:rounded-[22px] sm:p-7 md:rounded-[26px]"
+              >
+                <div>
+                  <h3 className="break-words text-lg font-bold text-white sm:text-xl">
+                    {member.name}
+                  </h3>
+                  <p className="mt-2 text-xs leading-5 text-white/75 sm:text-sm">
+                    {member.jobTitle}
+                  </p>
+                </div>
+
+                <nav aria-label="Social media" className="mt-5 flex items-center justify-center gap-4">
+                  <a
+                    href={member.instagram}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Instagram"
+                    className={socialIconButtonClass}
+                  >
+                    <InstagramIcon />
+                  </a>
+                  <a
+                    href={member.facebook}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Facebook"
+                    className={socialIconButtonClass}
+                  >
+                    <FacebookIcon />
+                  </a>
+                </nav>
+              </article>
+            ))}
           </div>
         </div>
       </section>

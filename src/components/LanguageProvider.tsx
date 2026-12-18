@@ -180,6 +180,9 @@ const ARABIC: Record<string, string> = {
     "منتجات مركّزة تساعد المؤسسين على اختبار الفكرة سريعًا مع عملاء وشركاء ومستثمرين حقيقيين.",
   "Research-led wireframes, Figma interfaces, prototypes, design systems, and developer-ready handoff.":
     "مخططات وواجهات Figma ونماذج أولية وأنظمة تصميم مبنية على البحث وجاهزة للتطوير.",
+  "Mohamed Ramy Elmagrby": "محمد رامي",
+  "Mahmoud Magdy Hussien": "محمود مجدي",
+  "Moataz Gomaa": "معتز جمعة",
   "Co-Founder & Web Developer": "شريك مؤسس ومطوّر ويب",
   "Co-Founder & Creative Designer": "شريك مؤسس ومصمّم إبداعي",
   "Meet the Founders": "تعرّف على المؤسسين",

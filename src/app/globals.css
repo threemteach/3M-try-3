@@ -292,8 +292,8 @@ html[dir="rtl"] .service-page h2 { font-size: 24px; line-height: 1.8; }
 .about-page [class*="tracking-"] { letter-spacing: 0; }
 .about-page .about-stats > div {
   border: 1px solid #e3ddeb;
-  border-radius: 16px;
-  box-shadow: 0 3px 12px rgb(48 36 81 / 5%);
+  border-radius: 22px;
+  box-shadow: 0 10px 26px rgb(48 36 81 / 6%);
 }
 .about-page > section:nth-of-type(3) { padding-top: 12px; }
 .about-page > section:nth-of-type(3) article,
@@ -302,8 +302,7 @@ html[dir="rtl"] .service-page h2 { font-size: 24px; line-height: 1.8; }
 }
 .about-team > a, .about-team > article { border-radius: 8px; padding: 24px; text-align: center; }
 .about-team :is(h3, p) { text-align: center; }
-.about-team > * > span { margin-inline: auto; width: 56px; height: 56px; font-size: 26px; }
-.about-team h3 { margin-top: 18px; font-size: 18px; line-height: 1.5; }
+.about-team h3 { margin-top: 0; font-size: 20px; line-height: 1.5; }
 .about-team p { margin-top: 6px; font-size: 13px; line-height: 1.7; color: #e0d8ec; }
 @media (max-width: 767px) {
   .about-page .about-hero-portrait img { height: 100%; width: 100%; object-fit: contain; }
@@ -312,6 +311,10 @@ html[dir="rtl"] .service-page h2 { font-size: 24px; line-height: 1.8; }
 html[dir="rtl"] .about-page h1 { font-size: 32px; line-height: 1.65; }
 html[dir="rtl"] .about-page h2 { font-size: 25px; line-height: 1.7; }
 html[dir="rtl"] .about-page h3 { line-height: 1.7; }
+html[dir="rtl"] .about-team h3 { font-weight: 700; }
+html[dir="rtl"] .about-team p { font-weight: 500; }
+html[dir="rtl"] .about-story-section .about-story-copy { font-weight: 500; line-height: 2; }
+html[dir="rtl"] .about-story-section .about-stats :is(dt span:last-child, dd span:not(.about-stat-number)) { font-weight: 600; line-height: 1.65; }
 html[dir="rtl"] .about-page > section:first-of-type .text-center { text-align: start; }
 @media (min-width: 640px) {
   .about-page > section { padding-block: 80px; }
@@ -720,12 +723,20 @@ html[dir='rtl'] .runway-intro h2,html[dir='rtl'] .runway-outro h3 { font: 700 40
   font-size: 3rem;
 }
 
-.service-scope-number,
-.about-stat-number {
+.service-scope-number {
   font-weight: 900;
   line-height: 1;
   font-variant-numeric: tabular-nums;
   background: linear-gradient(to bottom, transparent, #302451 78%);
+  background-clip: text;
+  color: transparent;
+}
+
+.about-stat-number {
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(180deg, #312354 20%, #7d5fb5 100%);
   background-clip: text;
   color: transparent;
 }
