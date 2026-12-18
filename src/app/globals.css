@@ -502,12 +502,12 @@ html[dir='rtl'] .runway-intro h2,html[dir='rtl'] .runway-outro h3 { font: 700 40
 .preview-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
 .preview-toggle { position: absolute; bottom: 6%; left: 5%; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 99px; background: #302451; color: white; pointer-events: auto; cursor: pointer; }
 .preview-placeholder { position: absolute; inset: 0; display: grid; place-items: center; color: #554a68; font-size: 13px; }
-.preview-phone-placeholder { background: linear-gradient(180deg, #f3eff8 0%, #e7e1f0 100%); }
+.preview-phone-placeholder { border-radius: 14% / 7%; border: 1px solid #cfc6dc; background: linear-gradient(180deg, #f3eff8 0%, #e7e1f0 100%); }
 .desktop-screen { aspect-ratio: 1440/760; }
 .device-screen iframe { position: absolute; top: 0; left: 0; max-width: none; border: 0; transform-origin: top left; pointer-events: none; }
-.iphone-shell { position: absolute; width: 19%; right: 4%; bottom: 5%; padding: 3px; border: 1px solid #77747a; border-radius: 16% / 8%; background: #18171a; box-shadow: 0 6px 14px #20192b50; }
-.phone-screen { aspect-ratio: 440/956; border-radius: 14% / 7%; }
-.dynamic-island { position: absolute; width: 25%; height: 3%; top: 5%; left: 37.5%; background: #111; border-radius: 999px; }
+.iphone-shell { position: absolute; width: 19%; right: 4%; bottom: 5%; }
+.phone-screen { aspect-ratio: 440/956; background: transparent; }
+.preview-phone-mockup { object-fit: contain; object-position: bottom center; }
 .showcase-info { padding: 18px 22px; }
 .showcase-name,.showcase-meta { display: flex; align-items: center; gap: 8px; }
 .showcase-name { justify-content: space-between; }

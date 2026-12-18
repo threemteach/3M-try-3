@@ -6,6 +6,7 @@ type ImageCropperProps = {
   file: File;
   aspect: number;
   outputWidth?: number;
+  minZoom?: number;
   title: string;
   onCancel: () => void;
   onSave: (file: File) => void;
@@ -13,7 +14,7 @@ type ImageCropperProps = {
 
 const DEFAULT_OUTPUT_WIDTH = 1600;
 
-export default function ImageCropper({ file, aspect, outputWidth = DEFAULT_OUTPUT_WIDTH, title, onCancel, onSave }: ImageCropperProps) {
+export default function ImageCropper({ file, aspect, outputWidth = DEFAULT_OUTPUT_WIDTH, minZoom = 1, title, onCancel, onSave }: ImageCropperProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imageRef = useRef<HTMLImageElement | null>(null);
   const [sourceUrl, setSourceUrl] = useState("");
@@ -45,10 +46,10 @@ export default function ImageCropper({ file, aspect, outputWidth = DEFAULT_OUTPU
     const scale = baseScale * zoom;
     const width = image.naturalWidth * scale;
     const height = image.naturalHeight * scale;
-    const overflowX = Math.max(0, width - outputWidth);
-    const overflowY = Math.max(0, height - outputHeight);
-    const x = -overflowX / 2 + (horizontal / 100) * (overflowX / 2);
-    const y = -overflowY / 2 + (vertical / 100) * (overflowY / 2);
+    const deltaX = width - outputWidth;
+    const deltaY = height - outputHeight;
+    const x = -deltaX / 2 + (horizontal / 100) * (Math.abs(deltaX) / 2);
+    const y = -deltaY / 2 + (vertical / 100) * (Math.abs(deltaY) / 2);
     const context = canvas.getContext("2d");
     if (!context) return;
     context.clearRect(0, 0, outputWidth, outputHeight);
@@ -63,11 +64,13 @@ export default function ImageCropper({ file, aspect, outputWidth = DEFAULT_OUTPU
   function saveCrop() {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const outputType = file.type === "image/png" ? "image/png" : "image/jpeg";
+    const outputType =
+      file.type === "image/png" || file.type === "image/webp" ? file.type : "image/jpeg";
     canvas.toBlob(
       (blob) => {
         if (!blob) return;
-        const extension = outputType === "image/png" ? "png" : "jpg";
+        const extension =
+          outputType === "image/png" ? "png" : outputType === "image/webp" ? "webp" : "jpg";
         const baseName = file.name.replace(/\.[^.]+$/, "");
         onSave(new File([blob], `${baseName}-cropped.${extension}`, { type: outputType }));
       },
@@ -100,7 +103,7 @@ export default function ImageCropper({ file, aspect, outputWidth = DEFAULT_OUTPU
         </div>
 
         <div className="mt-5 grid gap-4 sm:grid-cols-3">
-          <CropRange label="Zoom" value={zoom} min={1} max={3} step={0.01} onChange={setZoom} />
+          <CropRange label="Zoom" value={zoom} min={minZoom} max={3} step={0.01} onChange={setZoom} />
           <CropRange label="Horizontal position" value={horizontal} min={-100} max={100} step={1} onChange={setHorizontal} />
           <CropRange label="Vertical position" value={vertical} min={-100} max={100} step={1} onChange={setVertical} />
         </div>

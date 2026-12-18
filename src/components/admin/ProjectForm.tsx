@@ -357,9 +357,8 @@ export default function ProjectForm({ project }: { project?: Project }) {
               <span className="text-xs font-bold">Mobile responsive image</span>
               <span className="text-[10px] text-[#625b70]">440×956</span>
             </div>
-            <div className="relative mx-auto mt-3 aspect-[440/956] w-28 overflow-hidden rounded-[20px] border-[3px] border-[#18171a] bg-[#302451]/8 shadow-sm">
-              {mobilePreview ? <Image src={mobilePreview} unoptimized={mobilePreview.startsWith("blob:")} alt="Mobile responsive card preview" fill className="object-cover object-top" /> : <div className="flex h-full items-center justify-center px-2 text-center text-[10px] text-[#302451]/45">Mobile screen</div>}
-              <span aria-hidden="true" className="pointer-events-none absolute top-[5%] left-1/2 h-[3%] w-1/4 -translate-x-1/2 rounded-full bg-[#111]" />
+            <div className="relative mx-auto mt-3 aspect-[440/956] w-28 overflow-hidden rounded-xl bg-[#302451]/8">
+              {mobilePreview ? <Image src={mobilePreview} unoptimized={mobilePreview.startsWith("blob:")} alt="Mobile responsive card preview" fill className="object-contain object-bottom" /> : <div className="flex h-full items-center justify-center px-2 text-center text-[10px] text-[#302451]/45">Mobile mockup</div>}
             </div>
             <input ref={mobileInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only" onChange={(event) => { const file = event.target.files?.[0]; if (file) setCropRequest({ kind: "mobile", file }); event.currentTarget.value = ""; }} />
             <div className="mt-3 flex gap-2">
@@ -416,6 +415,7 @@ export default function ProjectForm({ project }: { project?: Project }) {
           file={cropRequest.file}
           aspect={cropConfig[cropRequest.kind].aspect}
           outputWidth={cropConfig[cropRequest.kind].outputWidth}
+          minZoom={cropRequest.kind === "mobile" ? 0.5 : 1}
           title={cropConfig[cropRequest.kind].title}
           onCancel={() => setCropRequest(null)}
           onSave={acceptCrop}

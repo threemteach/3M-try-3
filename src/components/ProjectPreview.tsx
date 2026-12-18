@@ -23,7 +23,7 @@ function DeviceScreen({
           sizes={mobile ? "(max-width: 639px) 160px, 210px" : "(max-width: 639px) 85vw, 900px"}
           priority={eager}
           draggable={false}
-          className="preview-poster"
+          className={mobile ? "preview-poster preview-phone-mockup" : "preview-poster"}
         />
       ) : mobile ? (
         <span className="preview-placeholder preview-phone-placeholder" />
@@ -56,7 +56,6 @@ export default function ProjectPreview({
       </div>
       <div className="iphone-shell">
         <DeviceScreen mobile src={mobileSrc} title={project.title} eager={eager} />
-        <i className="dynamic-island" />
       </div>
     </div>
   );
