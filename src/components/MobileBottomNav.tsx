@@ -2,226 +2,249 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useEffect, useMemo } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Ellipsis } from "lucide-react";
-import { usePageVisibility } from './PageVisibilityProvider';
+import { SITE_PHONE } from "@/lib/constants";
+import { useLanguage } from "@/components/LanguageProvider";
+import { WhatsAppIcon } from "@/components/SocialIcons";
+import { usePageVisibility } from "./PageVisibilityProvider";
 
-const navItems = [
+type NavItem = {
+  href: string;
+  label: string;
+  labelAr: string;
+  icon: (active: boolean) => ReactNode;
+};
+
+const navItems: NavItem[] = [
   {
     href: "/",
     label: "Home",
-    icon: (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z" />
-      </svg>
-    ),
+    labelAr: "الرئيسية",
+    icon: (active) =>
+      active ? (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M11.3 2.8a1.2 1.2 0 0 1 1.4 0l8 6.1A1.2 1.2 0 0 1 21 9.8V20a2 2 0 0 1-2 2h-4.5a1 1 0 0 1-1-1v-5.5h-3V21a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V9.8a1.2 1.2 0 0 1 .3-.9l8-6.1Z" />
+        </svg>
+      ) : (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M3 10.5 12 3l9 7.5V20a1.5 1.5 0 0 1-1.5 1.5h-5v-6h-5v6h-5A1.5 1.5 0 0 1 3 20v-9.5Z" />
+        </svg>
+      ),
   },
   {
     href: "/projects",
     label: "Portfolio",
-    icon: (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
-        <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
-      </svg>
-    ),
+    labelAr: "الأعمال",
+    icon: (active) =>
+      active ? (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M9 3a2 2 0 0 0-2 2v1H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3V5a2 2 0 0 0-2-2H9Zm0 3V5h6v1H9Z" />
+        </svg>
+      ) : (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="2.5" y="7" width="19" height="14" rx="2.5" />
+          <path d="M8.5 7V5a1.5 1.5 0 0 1 1.5-1.5h4A1.5 1.5 0 0 1 15.5 5v2" />
+        </svg>
+      ),
   },
   {
     href: "/about",
-    label: "About Us",
-    icon: (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-        <circle cx="9" cy="7" r="4" />
-        <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-      </svg>
-    ),
+    label: "About",
+    labelAr: "من نحن",
+    icon: (active) =>
+      active ? (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <circle cx="9.5" cy="7.5" r="3.5" />
+          <path d="M2.5 19.5c0-3.2 3.1-5.5 7-5.5s7 2.3 7 5.5a1 1 0 0 1-1 1h-12a1 1 0 0 1-1-1Z" />
+          <circle cx="17.2" cy="8.5" r="2.5" />
+          <path d="M16.5 14.3c2.8.4 5 2.2 5 4.9a1 1 0 0 1-1 1h-2.5a6.3 6.3 0 0 0-1.5-5.9Z" />
+        </svg>
+      ) : (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="9.5" cy="7.5" r="3.5" />
+          <path d="M2.5 20a6.5 6.5 0 0 1 13 0" />
+          <circle cx="17.2" cy="8.5" r="2.3" />
+          <path d="M17.2 14.5a4.8 4.8 0 0 1 4.3 4.8" />
+        </svg>
+      ),
   },
   {
     href: "/workflow",
     label: "Process",
-    icon: (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="9" y="3" width="6" height="4" rx="1" />
-        <rect x="3" y="17" width="6" height="4" rx="1" />
-        <rect x="15" y="17" width="6" height="4" rx="1" />
-        <path d="M12 7v4" />
-        <path d="M6 17v-3h12v3" />
-      </svg>
-    ),
+    labelAr: "العمل",
+    icon: (active) =>
+      active ? (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <rect x="8.5" y="2.5" width="7" height="5" rx="1.5" />
+          <rect x="2.5" y="16.5" width="7" height="5" rx="1.5" />
+          <rect x="14.5" y="16.5" width="7" height="5" rx="1.5" />
+          <path d="M11 7.5h2v3.5h5a1 1 0 0 1 1 1v4.5h-2V13H7v3.5H5V12a1 1 0 0 1 1-1h5V7.5Z" />
+        </svg>
+      ) : (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="9" y="3" width="6" height="4.5" rx="1.2" />
+          <rect x="3" y="16.5" width="6" height="4.5" rx="1.2" />
+          <rect x="15" y="16.5" width="6" height="4.5" rx="1.2" />
+          <path d="M12 7.5V12m-6 4.5V12h12v4.5" />
+        </svg>
+      ),
   },
 ];
 
-const W = 340;
-const H = 76;
-const R = 24;
-const BUBBLE = 44;
-const PAD_X = 12;
-
-const getContainerPath = (index: number, ITEMS: number) => {
-  const topY = R;
-  const usable = W - PAD_X * 2;
-  const gap = usable / ITEMS;
-  const cx = PAD_X + gap * index + gap / 2;
-
-  const nw = 30;
-
-  return [
-    `M ${R},${topY}`,
-    `L ${Math.max(R, cx - nw)},${topY}`,
-    `C ${cx - 26},${topY} ${cx - 20},42 ${cx - 8},52`,
-    `C ${cx - 2},56 ${cx + 2},56 ${cx + 8},52`,
-    `C ${cx + 20},42 ${cx + 26},${topY} ${Math.min(W - R, cx + nw)},${topY}`,
-    `L ${W - R},${topY}`,
-    `A ${R},${R} 0 0 1 ${W},${topY + R}`,
-    `L ${W},${H - R}`,
-    `A ${R},${R} 0 0 1 ${W - R},${H}`,
-    `L ${R},${H}`,
-    `A ${R},${R} 0 0 1 0,${H - R}`,
-    `L 0,${topY + R}`,
-    `A ${R},${R} 0 0 1 ${R},${topY}`,
-    "Z",
-  ].join(" ");
-};
-
 export default function MobileBottomNav() {
-  const visibility=usePageVisibility();
-  const hasMore=visibility.plans||visibility.templates;
-  const ITEMS=hasMore?5:4;
+  const visibility = usePageVisibility();
+  const { isArabic } = useLanguage();
+  const hasMore = visibility.plans || visibility.templates;
   const pathname = usePathname();
   const prefix = pathname === "/ar" || pathname.startsWith("/ar/") ? "/ar" : "";
   const pathWithoutLocale = prefix ? pathname.replace(/^\/ar(?=\/|$)/, "") || "/" : pathname;
   const [activeIndex, setActiveIndex] = useState(0);
   const [moreOpen, setMoreOpen] = useState(false);
 
+  const whatsappUrl = `https://wa.me/${SITE_PHONE.replace(/\D/g, "")}`;
+  const contactLabel = isArabic
+    ? "تواصل مع 3M tech عبر واتساب"
+    : "Chat with 3M tech on WhatsApp";
+
   useEffect(() => {
     const idx = navItems.findIndex((item) => {
       if (item.href === "/") return pathWithoutLocale === "/";
-      if (item.href.startsWith("/#")) return false;
       return pathWithoutLocale.startsWith(item.href);
     });
-    setActiveIndex(idx !== -1 ? idx : hasMore ? 4 : 0);
+    if (idx !== -1) {
+      setActiveIndex(idx);
+    } else if (
+      hasMore &&
+      (pathWithoutLocale.startsWith("/plans") || pathWithoutLocale.startsWith("/templates"))
+    ) {
+      setActiveIndex(4);
+    } else {
+      setActiveIndex(-1);
+    }
     setMoreOpen(false);
-  }, [pathWithoutLocale,hasMore]);
-
-  const pathD = useMemo(() => getContainerPath(Math.min(activeIndex,ITEMS-1),ITEMS), [activeIndex,ITEMS]);
+  }, [pathWithoutLocale, hasMore]);
 
   return (
     <nav
       dir="ltr"
-      className="fixed bottom-2 left-0 right-0 z-[1000] sm:hidden"
-      style={{
-        padding: "0 12px",
-        paddingBottom: "max(6px, env(safe-area-inset-bottom))",
-      }}
-      aria-label="Mobile navigation"
+      className="fixed inset-x-0 bottom-0 z-[1000] px-3 pb-[max(12px,env(safe-area-inset-bottom))] sm:hidden"
+      aria-label={isArabic ? "التنقل الرئيسي للموبايل" : "Mobile navigation"}
     >
-      <div
-        className="relative mx-auto overflow-visible"
-        style={{ maxWidth: W, height: H }}
-      >
+      <div className="relative mx-auto flex max-w-[392px] items-center gap-2.5">
         {hasMore && moreOpen && (
           <>
-            <button type="button" aria-label="Close more navigation" className="fixed inset-0 z-[3] cursor-default" onClick={() => setMoreOpen(false)} />
-            <div id="mobile-more-links" dir={prefix ? "rtl" : "ltr"} className="absolute bottom-[88px] right-0 z-[4] w-56 rounded-lg border border-[#ddd5e7] bg-white p-2 text-sm text-[#302451] shadow-xl" onKeyDown={e => { if(e.key === 'Escape') setMoreOpen(false); }}>
-              {visibility.plans && <Link href={`${prefix}/plans`} onClick={() => setMoreOpen(false)} className="block rounded-md px-4 py-3 hover:bg-[#f0edf5]">{prefix ? "الخطط" : "Plans"}</Link>}
-              {visibility.templates && <Link href={`${prefix}/templates`} onClick={() => setMoreOpen(false)} className="block rounded-md px-4 py-3 hover:bg-[#f0edf5]">{prefix ? "القوالب" : "Templates"}</Link>}
+            <button
+              type="button"
+              aria-label={isArabic ? "إغلاق قائمة المزيد" : "Close more navigation"}
+              className="fixed inset-0 z-[3] cursor-default"
+              onClick={() => setMoreOpen(false)}
+            />
+            <div
+              id="mobile-more-links"
+              dir={isArabic ? "rtl" : "ltr"}
+              className="absolute bottom-[70px] right-[66px] z-[4] w-52 rounded-2xl border border-[#302451]/12 bg-white/95 p-2 text-sm font-semibold text-[#302451] shadow-[0_14px_34px_rgba(24,16,48,0.2)] backdrop-blur-xl"
+              onKeyDown={(event) => {
+                if (event.key === "Escape") setMoreOpen(false);
+              }}
+            >
+              {visibility.plans && (
+                <Link
+                  href={`${prefix}/plans`}
+                  onClick={() => setMoreOpen(false)}
+                  className="block rounded-xl px-4 py-2.5 transition-colors hover:bg-[#f0edf5]"
+                >
+                  {isArabic ? "الخطط" : "Plans"}
+                </Link>
+              )}
+              {visibility.templates && (
+                <Link
+                  href={`${prefix}/templates`}
+                  onClick={() => setMoreOpen(false)}
+                  className="block rounded-xl px-4 py-2.5 transition-colors hover:bg-[#f0edf5]"
+                >
+                  {isArabic ? "القوالب" : "Templates"}
+                </Link>
+              )}
             </div>
           </>
         )}
-        <svg
-          className="absolute top-0 left-0 h-full w-full"
-          viewBox={`0 0 ${W} ${H}`}
-          preserveAspectRatio="none"
-          style={{
-            zIndex: 0,
-            pointerEvents: "none",
-            filter:
-              "drop-shadow(0 -1px 3px rgba(48,36,81,0.06)) drop-shadow(0 4px 12px rgba(48,36,81,0.15))",
-          }}
-        >
-          <path
-            d={pathD}
-            fill="#ffffff"
-            stroke="#302451"
-            strokeWidth="0.8"
-            strokeLinejoin="round"
-            style={{ transition: "d 0.38s cubic-bezier(0.4, 0, 0.2, 1)" }}
-          />
-        </svg>
 
-        <div
-          className="pointer-events-none absolute flex items-center justify-center rounded-full"
-          style={{
-            width: BUBBLE,
-            height: BUBBLE,
-            top: (H - BUBBLE) / 2 - 12,
-            left: `calc(${PAD_X}px + ((100% - ${PAD_X * 2}px) / ${ITEMS}) * ${activeIndex} + ((100% - ${PAD_X * 2}px) / ${ITEMS * 2}) - ${BUBBLE / 2}px)`,
-            background: "linear-gradient(145deg, #3a2d5e, #302451)",
-            boxShadow:
-              "0 6px 20px rgba(48,36,81,0.40), 0 2px 6px rgba(48,36,81,0.18), inset 0 1px 2px rgba(255,255,255,0.20)",
-            transition: "left 0.38s cubic-bezier(0.4, 0, 0.2, 1)",
-            zIndex: 1,
-          }}
-        >
-          <div className="flex h-[18px] w-[18px] items-center justify-center text-white">
-            {navItems[activeIndex]?.icon ?? <Ellipsis size={18} />}
-          </div>
+        <div className="flex h-[58px] min-w-0 flex-1 items-center justify-between gap-1 rounded-full border border-[#302451]/12 bg-white/92 p-1.5 shadow-[0_12px_32px_rgba(24,16,48,0.2),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-xl">
+          {navItems.map((item, index) => {
+            const isActive = activeIndex === index;
+            const href = item.href === "/" ? prefix || "/" : `${prefix}${item.href}`;
+            const text = isArabic ? item.labelAr : item.label;
+
+            return (
+              <Link
+                key={item.href}
+                href={href}
+                prefetch
+                aria-label={text}
+                aria-current={isActive ? "page" : undefined}
+                onClick={() => setActiveIndex(index)}
+                className={`flex h-full min-w-0 items-center justify-center rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  isActive
+                    ? "shrink-0 gap-1.5 bg-[#ece7f5] px-3 text-[#302451] shadow-[inset_0_1px_0_rgba(255,255,255,0.75)]"
+                    : "flex-1 text-[#302451]/50 hover:text-[#302451]/80"
+                }`}
+              >
+                <span className="flex shrink-0 items-center justify-center">
+                  {item.icon(isActive)}
+                </span>
+                {isActive && (
+                  <span
+                    dir={isArabic ? "rtl" : "ltr"}
+                    className="whitespace-nowrap text-[11px] font-bold leading-none text-[#302451]"
+                  >
+                    {text}
+                  </span>
+                )}
+              </Link>
+            );
+          })}
+
+          {hasMore && (
+            <button
+              type="button"
+              aria-expanded={moreOpen}
+              aria-controls={moreOpen ? "mobile-more-links" : undefined}
+              aria-label={isArabic ? "المزيد" : "More"}
+              onClick={() => setMoreOpen((current) => !current)}
+              className={`flex h-full min-w-0 items-center justify-center rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                activeIndex === 4 || moreOpen
+                  ? "shrink-0 gap-1.5 bg-[#ece7f5] px-3.5 text-[#302451]"
+                  : "flex-1 text-[#302451]/50 hover:text-[#302451]/80"
+              }`}
+            >
+              <Ellipsis size={20} strokeWidth={2.1} aria-hidden="true" />
+              {(activeIndex === 4 || moreOpen) && (
+                <span
+                  dir={isArabic ? "rtl" : "ltr"}
+                  className="whitespace-nowrap text-[11px] font-bold leading-none text-[#302451]"
+                >
+                  {isArabic ? "المزيد" : "More"}
+                </span>
+              )}
+            </button>
+          )}
         </div>
 
-        {navItems.map((item, index) => {
-          const isActive = activeIndex === index;
-          return (
-            <Link
-              key={item.href}
-              href={item.href === "/" ? prefix || "/" : `${prefix}${item.href}`}
-              prefetch
-              onClick={() => setActiveIndex(index)}
-              className="absolute bottom-0 z-[2] flex flex-col items-center no-underline"
-              style={{
-                left: `calc(${PAD_X}px + ((100% - ${PAD_X * 2}px) / ${ITEMS}) * ${index})`,
-                width: `calc((100% - ${PAD_X * 2}px) / ${ITEMS})`,
-                height: H,
-                justifyContent: "flex-end",
-                paddingBottom: 8,
-                gap: 3,
-                WebkitTapHighlightColor: "transparent",
-              }}
-            >
-              <div
-                className="flex items-center justify-center"
-                style={{
-                  width: 18,
-                  height: 18,
-                  color: "#302451",
-                  opacity: isActive ? 0 : 0.5,
-                  transition: "opacity 0.3s ease",
-                }}
-              >
-                {item.icon}
-              </div>
-              <span
-                style={{
-                  fontFamily: 'var(--font-sans)',
-                  fontSize: 10,
-                  fontWeight: isActive ? 700 : 600,
-                  color: "#302451",
-                  opacity: isActive ? 1 : 0.5,
-                  whiteSpace: "nowrap" as const,
-                  transition: "opacity 0.3s ease",
-                  lineHeight: 1,
-                }}
-              >
-                {item.label}
-              </span>
-            </Link>
-          );
-        })}
-        {hasMore && <button type="button" aria-expanded={moreOpen} aria-controls={moreOpen ? "mobile-more-links" : undefined} onClick={() => setMoreOpen(current => !current)} className="mobile-more-button absolute bottom-0 z-[4] flex flex-col items-center justify-end gap-[3px] pb-2 text-[#302451]" style={{left:`calc(${PAD_X}px + ((100% - ${PAD_X * 2}px) / ${ITEMS}) * 4)`,width:`calc((100% - ${PAD_X * 2}px) / ${ITEMS})`,height:H}}>
-          <Ellipsis size={18} className={activeIndex === 4 ? 'opacity-0' : 'opacity-50'} />
-          <span className="text-[10px] leading-none">{prefix ? "المزيد" : "More"}</span>
-        </button>}
+        <a
+          href={whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={contactLabel}
+          title={contactLabel}
+          className="relative flex h-[58px] w-[58px] shrink-0 items-center justify-center rounded-full border border-[#302451]/12 bg-white/92 text-[#302451] shadow-[0_12px_32px_rgba(24,16,48,0.2),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-xl transition-transform active:scale-95"
+        >
+          <WhatsAppIcon className="h-[25px] w-[25px]" />
+          <span
+            aria-hidden="true"
+            className="absolute right-3 top-3 h-2.5 w-2.5 rounded-full bg-[#25D366] ring-2 ring-white"
+          />
+        </a>
       </div>
     </nav>
   );

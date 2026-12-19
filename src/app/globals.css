@@ -1450,6 +1450,12 @@ html[dir="rtl"] .whatsapp-fab {
   outline-offset: 4px;
 }
 
+@media (max-width: 639px) {
+  .whatsapp-fab {
+    display: none;
+  }
+}
+
 @media (min-width: 640px) {
   .whatsapp-fab {
     left: max(1.75rem, env(safe-area-inset-left));
