@@ -3,8 +3,9 @@ import Link from "next/link";
 import {
   FACEBOOK_URL,
   INSTAGRAM_URL,
-  SITE_PHONE,
+  SITE_PHONE_DISPLAY,
   TIKTOK_URL,
+  getWhatsAppUrl,
 } from "@/lib/constants";
 import {
   FacebookIcon,
@@ -75,7 +76,7 @@ export default function Footer({ visibility }: { visibility: { plans: boolean; t
             <h2 className={heading}>Contact</h2>
             <address className="flex flex-col items-start gap-2 not-italic">
               <a href="mailto:info.3mtechs@gmail.com" dir="ltr" className="break-all hover:underline">info.3mtechs@gmail.com</a>
-              <a href={`https://wa.me/${SITE_PHONE.replace(/\D/g, "")}`} dir="ltr" className="hover:underline">+20 10 6188 43 70</a>
+              <a href={getWhatsAppUrl()} dir="ltr" className="hover:underline">{SITE_PHONE_DISPLAY}</a>
             </address>
           </div>
         </div>

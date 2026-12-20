@@ -232,7 +232,7 @@ const ARABIC: Record<string, string> = {
     "قد تشمل البيانات اسمك وبريدك ورقم هاتفك وتفاصيل المشروع، وقد يعالج مزوّد الرسائل هذه البيانات وفق سياسة الخصوصية الخاصة به.",
   "Questions about privacy can be sent through WhatsApp using the contact form.":
     "يمكن إرسال استفسارات الخصوصية عبر واتساب باستخدام نموذج التواصل.",
-  "WhatsApp: +20 10 6188 3470": "واتساب: +20 10 6188 3470",
+  "WhatsApp: +20 10 9223 1472": "واتساب: +20 10 9223 1472",
   "The information on this website describes 3M tech's services and selected work. Project timelines and pricing are estimates until both parties agree to a written scope, schedule, and commercial proposal.":
     "توضح معلومات الموقع خدمات 3M tech ونماذج من أعمالها. تظل المدد والأسعار تقديرية حتى يتفق الطرفان كتابيًا على النطاق والجدول والعرض المالي.",
   "Site content may be updated as services and projects evolve. Client work, names, and third-party marks remain the property of their respective owners.":

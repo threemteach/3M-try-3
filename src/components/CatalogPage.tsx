@@ -1,7 +1,7 @@
 import { Check, ArrowUpRight, MessageCircle } from 'lucide-react';
 import Navbar from './Navbar';
 import { getCatalog } from '@/lib/catalog';
-import { SITE_PHONE } from '@/lib/constants';
+import { getDefaultWhatsAppMessage, getWhatsAppUrl } from '@/lib/constants';
 import PlanBillingFilter from './PlanBillingFilter';
 import { getPageVisibility } from '@/lib/page-visibility';
 import { notFound } from 'next/navigation';
@@ -39,7 +39,7 @@ export default async function CatalogPage({kind,arabic=false}:{kind:'plans'|'tem
               <p className="catalog-card-price mt-6 flex flex-wrap items-baseline gap-2"><span className="text-3xl font-bold">{new Intl.NumberFormat(arabic?'ar-EG':'en').format(item.price)}</span><span className="text-sm">{item.currency}</span><span className="text-xs text-[#70677d]">{item.period==='monthly'?(arabic?'شهريًا':'/ month'):item.period==='yearly'?(arabic?'سنويًا':'/ year'):(arabic?'مرة واحدة':'one-time')}</span></p>
               {features.some(feature=>feature.trim()) && <ul className="mb-8 mt-6 space-y-3 border-t border-[#ece8f0] pt-6">{features.filter(feature=>feature.trim()).map((feature,i)=><li key={i} className="flex gap-3 text-sm leading-7"><Check className="mt-1 h-4 w-4 shrink-0 text-[#765cad]"/><span>{feature}</span></li>)}</ul>}
               <div className="catalog-card-actions mt-auto flex flex-wrap gap-3">
-                <a href={`https://wa.me/${SITE_PHONE.replace(/\D/g,'')}?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer" className="catalog-subscribe inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-md bg-[#302451] px-4 py-3 text-sm font-semibold text-white hover:bg-[#493769]">{plans?(arabic?'اشترك الآن':'Subscribe'):(arabic?'اختر القالب':'Choose template')}</a>
+                <a href={getWhatsAppUrl(message)} target="_blank" rel="noreferrer" className="catalog-subscribe inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-md bg-[#302451] px-4 py-3 text-sm font-semibold text-white hover:bg-[#493769]">{plans?(arabic?'اشترك الآن':'Subscribe'):(arabic?'اختر القالب':'Choose template')}</a>
                 {!plans && item.preview_url && <a href={item.preview_url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-md border border-[#ded9e5] px-4 text-sm">{arabic?'معاينة':'Preview'}<ArrowUpRight className="h-4 w-4"/></a>}
               </div>
             </div>
@@ -47,7 +47,7 @@ export default async function CatalogPage({kind,arabic=false}:{kind:'plans'|'tem
         })}
       </div>
       </GridWrapper>
-      <a href={`https://wa.me/${SITE_PHONE.replace(/\D/g,'')}`} target="_blank" rel="noreferrer" className="mt-12 inline-flex items-center gap-2 border-b border-[#302451]/40 pb-2 text-sm">{arabic?'تحتاج مساعدة في الاختيار؟ تواصل معنا':'Need help choosing? Talk to us'}<MessageCircle className="h-4 w-4"/></a>
+      <a href={getWhatsAppUrl(getDefaultWhatsAppMessage(arabic))} target="_blank" rel="noreferrer" className="mt-12 inline-flex items-center gap-2 border-b border-[#302451]/40 pb-2 text-sm">{arabic?'تحتاج مساعدة في الاختيار؟ تواصل معنا':'Need help choosing? Talk to us'}<MessageCircle className="h-4 w-4"/></a>
     </section>
   </div>;
 }

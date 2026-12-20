@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Ellipsis } from "lucide-react";
-import { SITE_PHONE } from "@/lib/constants";
 import { useLanguage } from "@/components/LanguageProvider";
 import { WhatsAppIcon } from "@/components/SocialIcons";
+import ContactActionMenu from "@/components/ContactActionMenu";
 import { usePageVisibility } from "./PageVisibilityProvider";
 
 type NavItem = {
@@ -101,11 +101,12 @@ export default function MobileBottomNav() {
   const pathWithoutLocale = prefix ? pathname.replace(/^\/ar(?=\/|$)/, "") || "/" : pathname;
   const [activeIndex, setActiveIndex] = useState(0);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
+  const contactAreaRef = useRef<HTMLDivElement>(null);
 
-  const whatsappUrl = `https://wa.me/${SITE_PHONE.replace(/\D/g, "")}`;
   const contactLabel = isArabic
-    ? "تواصل مع 3M tech عبر واتساب"
-    : "Chat with 3M tech on WhatsApp";
+    ? "تواصل مع 3M tech"
+    : "Contact 3M tech";
 
   useEffect(() => {
     const idx = navItems.findIndex((item) => {
@@ -123,6 +124,7 @@ export default function MobileBottomNav() {
       setActiveIndex(-1);
     }
     setMoreOpen(false);
+    setContactOpen(false);
   }, [pathWithoutLocale, hasMore]);
 
   return (
@@ -211,7 +213,10 @@ export default function MobileBottomNav() {
               aria-expanded={moreOpen}
               aria-controls={moreOpen ? "mobile-more-links" : undefined}
               aria-label={isArabic ? "المزيد" : "More"}
-              onClick={() => setMoreOpen((current) => !current)}
+              onClick={() => {
+                setContactOpen(false);
+                setMoreOpen((current) => !current);
+              }}
               className={`flex h-full min-w-0 items-center justify-center rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 activeIndex === 4 || moreOpen
                   ? "shrink-0 gap-1.5 bg-[#ece7f5] px-3.5 text-[#302451]"
@@ -231,20 +236,35 @@ export default function MobileBottomNav() {
           )}
         </div>
 
-        <a
-          href={whatsappUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={contactLabel}
-          title={contactLabel}
-          className="relative flex h-[58px] w-[58px] shrink-0 items-center justify-center rounded-full border border-[#302451]/12 bg-white/92 text-[#302451] shadow-[0_12px_32px_rgba(24,16,48,0.2),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-xl transition-transform active:scale-95"
-        >
-          <WhatsAppIcon className="h-[25px] w-[25px]" />
-          <span
-            aria-hidden="true"
-            className="absolute right-3 top-3 h-2.5 w-2.5 rounded-full bg-[#25D366] ring-2 ring-white"
-          />
-        </a>
+        <div ref={contactAreaRef} className="relative shrink-0">
+          {contactOpen && (
+            <ContactActionMenu
+              id="mobile-contact-menu"
+              isArabic={isArabic}
+              containerRef={contactAreaRef}
+              onClose={() => setContactOpen(false)}
+              className="absolute bottom-[70px] right-0 z-[5]"
+            />
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              setMoreOpen(false);
+              setContactOpen((current) => !current);
+            }}
+            aria-expanded={contactOpen}
+            aria-controls={contactOpen ? "mobile-contact-menu" : undefined}
+            aria-label={contactLabel}
+            title={contactLabel}
+            className="relative flex h-[58px] w-[58px] items-center justify-center rounded-full border border-[#302451]/12 bg-white/92 text-[#302451] shadow-[0_12px_32px_rgba(24,16,48,0.2),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-xl transition-transform active:scale-95"
+          >
+            <WhatsAppIcon className="h-[25px] w-[25px]" />
+            <span
+              aria-hidden="true"
+              className="absolute right-3 top-3 h-2.5 w-2.5 rounded-full bg-[#25D366] ring-2 ring-white"
+            />
+          </button>
+        </div>
       </div>
     </nav>
   );

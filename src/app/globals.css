@@ -1336,26 +1336,31 @@ html[dir="rtl"] .navbar-glass .language-toggle:hover > span.absolute {
 }
 
 /* ===== Floating WhatsApp action ===== */
-.whatsapp-fab {
+.whatsapp-fab-shell {
   position: fixed;
   left: max(1rem, env(safe-area-inset-left));
   bottom: calc(6.75rem + env(safe-area-inset-bottom));
   z-index: 990;
+}
+
+html[dir="rtl"] .whatsapp-fab-shell {
+  right: max(1rem, env(safe-area-inset-right));
+  left: auto;
+}
+
+.whatsapp-fab {
+  position: relative;
   display: flex;
   align-items: center;
   gap: .55rem;
   color: #fff;
+  cursor: pointer;
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
 }
 
-html[dir="ltr"] .whatsapp-fab {
-  flex-direction: row-reverse;
-}
-
+html[dir="ltr"] .whatsapp-fab,
 html[dir="rtl"] .whatsapp-fab {
-  right: max(1rem, env(safe-area-inset-right));
-  left: auto;
   flex-direction: row-reverse;
 }
 
@@ -1451,18 +1456,18 @@ html[dir="rtl"] .whatsapp-fab {
 }
 
 @media (max-width: 639px) {
-  .whatsapp-fab {
+  .whatsapp-fab-shell {
     display: none;
   }
 }
 
 @media (min-width: 640px) {
-  .whatsapp-fab {
+  .whatsapp-fab-shell {
     left: max(1.75rem, env(safe-area-inset-left));
     bottom: max(1.75rem, env(safe-area-inset-bottom));
   }
 
-  html[dir="rtl"] .whatsapp-fab {
+  html[dir="rtl"] .whatsapp-fab-shell {
     right: max(1.75rem, env(safe-area-inset-right));
     left: auto;
   }

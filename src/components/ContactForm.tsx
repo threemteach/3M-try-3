@@ -2,7 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { usePathname } from "next/navigation";
-import { SITE_PHONE } from "@/lib/constants";
+import { getWhatsAppUrl } from "@/lib/constants";
 
 type FieldName = "name" | "email" | "phone" | "details";
 type FieldErrors = Partial<Record<FieldName, string>>;
@@ -89,14 +89,12 @@ export default function ContactForm() {
     setFieldErrors({});
     const { name, email, phone, details } = values;
 
-    const message = [
-      `Name: ${name}`,
-      `Email: ${email}`,
-      `Phone: ${phone}`,
-      "",
-      details,
-    ].join("\n");
-    window.location.href = `https://wa.me/${SITE_PHONE.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
+    const message = (
+      ar
+        ? [`الاسم: ${name}`, `البريد الإلكتروني: ${email}`, `الهاتف: ${phone}`, "", details]
+        : [`Name: ${name}`, `Email: ${email}`, `Phone: ${phone}`, "", details]
+    ).join("\n");
+    window.location.href = getWhatsAppUrl(message);
   }
 
   const fieldClass = (field: FieldName) =>
