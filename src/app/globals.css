@@ -283,7 +283,7 @@ html[dir="rtl"] .service-page h2 { font-size: 24px; line-height: 1.8; }
 
 /* About: readable type and quieter section rhythm across both languages. */
 .about-page > section { padding-block: 64px; }
-.about-page > section:first-of-type { padding-top: 110px; padding-bottom: 56px; min-height: auto; }
+.about-page > section:first-of-type { padding-top: 110px; padding-bottom: 0; min-height: auto; }
 .about-page > section:first-of-type > .grid { min-height: auto; gap: 32px; }
 .about-page h1 { font-size: 48px; line-height: 1.08; }
 .about-page h2 { font-size: 38px; line-height: 1.15; }
@@ -359,7 +359,7 @@ html[dir="rtl"] .service-page h2 { font-size: 24px; line-height: 1.8; }
   .founders-radial-stage[data-settled="true"] .founders-radial-card { transition: none; }
 }
 @media (max-width: 767px) {
-  .about-page .about-hero-portrait img { height: 100%; width: 100%; object-fit: contain; }
+  .about-page .about-hero-portrait img { height: 100%; width: 100%; object-fit: contain; object-position: bottom center; }
 }
 .about-page details { border-radius: 24px; }
 html[dir="rtl"] .about-page h1 { font-size: 32px; line-height: 1.65; }
@@ -378,7 +378,7 @@ html[dir="rtl"] .about-page > section:first-of-type .text-center { text-align: s
   html[dir="rtl"] .about-page h2 { font-size: 32px; }
 }
 @media (min-width: 1024px) {
-  .about-page > section:first-of-type { padding-top: 160px; padding-bottom: 80px; }
+  .about-page > section:first-of-type { padding-top: 160px; padding-bottom: 0; }
   .about-page h1 { font-size: 88px; }
   html[dir="rtl"] .about-page h1 { font-size: 48px; }
 }

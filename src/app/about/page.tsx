@@ -106,7 +106,7 @@ export default function About() {
     <div className="about-page">
       <JsonLd data={faqJsonLd} />
       <Navbar />
-      <section className="relative isolate min-h-[620px] overflow-hidden bg-[#302451] px-4 pb-20 pt-24 text-white sm:min-h-[700px] sm:px-8 sm:pb-24 sm:pt-36 lg:pt-44">
+      <section className="relative isolate overflow-hidden bg-[#302451] px-4 pb-0 pt-24 text-white sm:px-8 sm:pt-36 lg:pt-44">
         <HeroLogoBackground />
         <Image
           src="/rectangles.png"
@@ -117,8 +117,8 @@ export default function About() {
           className="hidden"
         />
 
-        <div className="relative z-10 mx-auto grid min-h-[500px] max-w-[1180px] items-center gap-12 lg:grid-cols-[1.15fr_.85fr]">
-          <div className="text-center lg:text-left">
+        <div className="relative z-10 mx-auto grid max-w-[1180px] items-end gap-6 lg:grid-cols-[1.15fr_.85fr] lg:gap-12">
+          <div className="text-center lg:pb-20 lg:text-left">
             <p className="mb-4 text-sm font-bold uppercase tracking-[.25em] text-[#b8a1ed]">
               Egypt-based · Middle East focused
             </p>
@@ -153,14 +153,14 @@ export default function About() {
             </div>
           </div>
 
-          <div className="about-hero-portrait relative mx-auto flex h-[320px] w-full max-w-[430px] items-center justify-center sm:h-[390px]">
-            <div className="absolute h-[280px] w-[280px] rounded-full bg-white/8 sm:h-[350px] sm:w-[350px]" />
+          <div className="about-hero-portrait relative mx-auto flex h-[340px] w-full max-w-[430px] items-end justify-center sm:h-[400px] lg:h-[440px]">
+            <div className="absolute bottom-6 h-[260px] w-[260px] rounded-full bg-white/8 sm:bottom-8 sm:h-[330px] sm:w-[330px]" />
             <Image
               src="/projects-hero-character.png"
               alt="Who we are at 3M tech"
-              width={420}
-              height={430}
-              className="relative h-auto w-[290px] object-contain drop-shadow-2xl sm:w-[360px]"
+              width={720}
+              height={1170}
+              className="relative h-full w-auto object-contain object-bottom drop-shadow-2xl"
             />
           </div>
         </div>
