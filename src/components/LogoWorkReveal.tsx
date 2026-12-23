@@ -27,25 +27,30 @@ export default function LogoWorkReveal({ children }: { children: ReactNode }) {
     let top = 0;
     let distance = 1;
     let progress = -1;
+    const syncPortal = (value: number, portalRadius: number) => {
+      element.dataset.entered = String(value >= 1);
+      element.style.setProperty("--logo-zoom", String(value));
+      // The projects now scroll normally behind the viewport-aligned portal.
+      element.style.setProperty("--portal-offset", `${(1 - value) * distance}px`);
+      if (content.current) {
+        content.current.inert = !media.matches && portalRadius <= 0;
+      }
+    };
     const update = () => {
       frame = 0;
       const next = media.matches ? 1 : clamp((window.scrollY - top) / distance);
       if (progress === next) return;
       progress = next;
       const height = (track.current?.firstElementChild as HTMLElement | undefined)?.offsetHeight || innerHeight;
-      element.dataset.entered = String(progress >= 1);
-      element.style.setProperty("--logo-zoom", String(progress));
-      // The projects now scroll normally behind the viewport-aligned portal.
-      element.style.setProperty("--portal-offset", `${(1 - next) * distance}px`);
       if (!scene) {
+        const fallbackRadius = clamp((progress - .55) / .4) * Math.hypot(innerWidth, height);
         element.style.setProperty("--portal-x", `${innerWidth / 2}px`);
         element.style.setProperty("--portal-y", `${height / 2}px`);
-        element.style.setProperty("--portal-radius", `${clamp((progress - .55) / .4) * Math.hypot(innerWidth, height)}px`);
+        element.style.setProperty("--portal-radius", `${fallbackRadius}px`);
+        syncPortal(progress, fallbackRadius);
+      } else {
+        scene.setProgress(progress);
       }
-      scene?.setProgress(progress);
-      // clip-path already limits hits to the opening; don't block the exposed cards.
-      if (content.current) content.current.inert = !media.matches &&
-        parseFloat(element.style.getPropertyValue("--portal-radius") || "0") <= 0;
     };
     const measure = () => {
       top = element.getBoundingClientRect().top + window.scrollY;
@@ -61,10 +66,10 @@ export default function LogoWorkReveal({ children }: { children: ReactNode }) {
       try {
         const { createLogoScene } = await import("@/lib/logo-scene");
         if (disposed) return;
-        const result = await createLogoScene(canvasHost, controller.signal, element);
+        const result = await createLogoScene(canvasHost, controller.signal, element, syncPortal);
         if (disposed) { result.dispose(); return; }
         scene = result;
-        scene.setProgress(progress);
+        scene.setProgress(Math.max(0, progress), true);
         setReady(true);
       } catch {
         // Keep the real logo and projects usable when WebGL or the model is unavailable.

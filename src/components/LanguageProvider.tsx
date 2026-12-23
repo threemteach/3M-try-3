@@ -2,7 +2,6 @@
 
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Languages } from "lucide-react";
 
 type Language = "en" | "ar";
 
@@ -253,6 +252,7 @@ const REVERSE = Object.fromEntries(
 
 type LanguageContextValue = {
   language: Language;
+  pendingLanguage: Language | null;
   isArabic: boolean;
   isSwitching: boolean;
   toggleLanguage: () => void;
@@ -263,6 +263,7 @@ const LATIN_RE = /[A-Za-z]/;
 
 const LanguageContext = createContext<LanguageContextValue>({
   language: "en",
+  pendingLanguage: null,
   isArabic: false,
   isSwitching: false,
   toggleLanguage: () => undefined,
@@ -309,11 +310,14 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const routeLanguage: Language = pathname === "/ar" || pathname.startsWith("/ar/") ? "ar" : "en";
   const [language, setLanguage] = useState<Language>(routeLanguage);
+  const [pendingLanguage, setPendingLanguage] = useState<Language | null>(null);
   const [isSwitching, setIsSwitching] = useState(false);
   const isPublic = pathname !== "/login" && !pathname.startsWith("/admin");
 
   useEffect(() => {
     setLanguage(routeLanguage);
+    setPendingLanguage(null);
+    setIsSwitching(false);
   }, [routeLanguage]);
 
   useEffect(() => {
@@ -372,25 +376,29 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo(
     () => ({
       language,
+      pendingLanguage,
       isArabic: language === "ar",
       isSwitching,
       toggleLanguage: () => {
         if (isSwitching) return;
+        const nextLanguage: Language = language === "ar" ? "en" : "ar";
         setIsSwitching(true);
+        setPendingLanguage(nextLanguage);
         const hash = window.location.hash;
         const englishPath = pathname === "/ar" ? "/" : pathname.replace(/^\/ar(?=\/|$)/, "") || "/";
         const target = language === "ar"
           ? englishPath
           : englishPath === "/" ? "/ar" : `/ar${englishPath}`;
-        const nextLanguage = language === "ar" ? "en" : "ar";
         window.localStorage.setItem("3m-language", nextLanguage);
         document.cookie = `3m-language=${nextLanguage}; Path=/; Max-Age=31536000; SameSite=Lax`;
-        // Force a request with the new cookie. Production client routing can
-        // reuse a prefetched response created with the previous preference.
-        window.location.assign(`${target}${hash}`);
+        // Let the sliding pill glide smoothly before loading the target locale.
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        window.setTimeout(() => {
+          window.location.assign(`${target}${hash}`);
+        }, reduced ? 0 : 210);
       },
     }),
-    [isSwitching, language, pathname]
+    [isSwitching, language, pathname, pendingLanguage]
   );
 
   return (
@@ -405,21 +413,44 @@ export function useLanguage() {
 }
 
 export function LanguageToggle({ compact = false }: { compact?: boolean }) {
-  const { isArabic, isSwitching, toggleLanguage } = useLanguage();
+  const { language, pendingLanguage, isSwitching, toggleLanguage } = useLanguage();
+  const activeLanguage = pendingLanguage ?? language;
+  const visualArabic = activeLanguage === "ar";
+
   return (
     <button
       type="button"
+      dir="ltr"
       onClick={toggleLanguage}
       disabled={isSwitching}
       aria-busy={isSwitching}
-      className={`language-toggle group relative isolate flex shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-full border border-white/35 bg-white/10 font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,.18)] backdrop-blur-xl transition-all hover:border-white/70 hover:bg-white/20 ${
-        compact ? "h-8 w-[64px] px-1.5 text-[10px]" : "h-10 min-w-[76px] px-2.5 text-xs"
+      aria-label={language === "ar" ? "Switch to English" : "التبديل إلى العربية"}
+      className={`language-toggle group relative isolate grid shrink-0 cursor-pointer grid-cols-2 items-center overflow-hidden rounded-full border border-white/25 bg-white/10 p-[3px] shadow-[inset_0_1px_0_rgba(255,255,255,.22)] backdrop-blur-xl transition-[border-color,background-color,box-shadow,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-white/50 hover:bg-white/15 active:scale-[0.97] ${
+        compact
+          ? "h-[32px] w-[88px] text-[11px]"
+          : "h-[30px] w-[88px] text-[11px] sm:h-[32px] sm:w-[94px] md:h-[36px] md:w-[104px] md:text-[12px] lg:h-[40px] lg:w-[114px] lg:text-[13px]"
       }`}
-      aria-label={isArabic ? "Switch to English" : "التبديل إلى العربية"}
     >
-      <Languages aria-hidden="true" className="relative z-10 h-[14px] w-[14px] shrink-0" strokeWidth={2.2} />
-      <span className="relative z-10">{isArabic ? "EN" : "عربي"}</span>
-      <span className="absolute inset-y-1 left-1 w-[46%] rounded-full bg-white/14 transition-transform duration-300 group-hover:translate-x-[85%] rtl:left-auto rtl:right-1 rtl:group-hover:-translate-x-[85%]" />
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-y-[3px] left-[3px] w-[calc(50%-3px)] rounded-full bg-white shadow-[0_3px_10px_rgba(16,10,36,0.22)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          visualArabic ? "translate-x-full" : "translate-x-0"
+        }`}
+      />
+      <span
+        className={`relative z-10 flex h-full items-center justify-center leading-none transition-colors duration-300 ${
+          !visualArabic ? "font-bold text-[#302451]" : "font-semibold text-white/75 group-hover:text-white"
+        }`}
+      >
+        EN
+      </span>
+      <span
+        className={`relative z-10 flex h-full items-center justify-center leading-none transition-colors duration-300 ${
+          visualArabic ? "font-bold text-[#302451]" : "font-semibold text-white/75 group-hover:text-white"
+        }`}
+      >
+        عربي
+      </span>
     </button>
   );
 }

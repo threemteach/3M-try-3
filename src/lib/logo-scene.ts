@@ -3,9 +3,18 @@ import { OBJLoader } from "three/addons/loaders/OBJLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 const clamp = THREE.MathUtils.clamp;
-const ease = (value: number) => { const t = clamp(value, 0, 1); return t * t * (3 - 2 * t); };
+const damp = THREE.MathUtils.damp;
+const ease = (value: number) => {
+  const t = clamp(value, 0, 1);
+  return t * t * t * (t * (t * 6 - 15) + 10);
+};
 
-export async function createLogoScene(host: HTMLElement, signal: AbortSignal, portalHost: HTMLElement) {
+export async function createLogoScene(
+  host: HTMLElement,
+  signal: AbortSignal,
+  portalHost: HTMLElement,
+  onUpdate?: (progress: number, portalRadius: number) => void,
+) {
   const response = await fetch("/models/logo.obj", { signal });
   if (!response.ok) throw new Error("Logo model unavailable");
   const source = await response.text();
@@ -62,60 +71,165 @@ export async function createLogoScene(host: HTMLElement, signal: AbortSignal, po
   rim.position.set(4, 1, -3);
   scene.add(rim);
 
-  let progress = 0;
+  let targetProgress = 0;
+  let smoothProgress = 0;
   let baseDistance = 13.5;
+  let elapsed = 0;
+  let lastTime = 0;
+  let rafId = 0;
+  let isVisible = true;
+  const pointerTarget = { x: 0, y: 0 };
+  const pointer = { x: 0, y: 0 };
+
   // The smallest part is the circular dot in the supplied OBJ, not an invented portal.
   const dot = [...pieces].sort((a, b) => a.radius - b.radius)[0];
-  // Choose each trajectory once. Scrubbing back to a scroll position reproduces the same pose.
+
+  // Symmetric choreography: '3' (left) and 'M' (right) part to opposite sides while the dot stays anchored.
   const motions = pieces.map(piece => {
     const isDot = piece === dot;
-    const travel = isDot ? new THREE.Vector3(-.65, .55, .35)
-      : piece.origin.clone().sub(dot.origin).normalize().multiplyScalar(2.8);
-    travel.x += THREE.MathUtils.randFloatSpread(isDot ? .4 : 1);
-    travel.y += THREE.MathUtils.randFloatSpread(isDot ? .3 : .9);
-    travel.z += isDot ? 0 : THREE.MathUtils.randFloat(-1.6, -.6);
-    const bend = new THREE.Vector3(-travel.y, travel.x, .2).normalize()
-      .multiplyScalar(THREE.MathUtils.randFloat(.35, .95) * (Math.random() < .5 ? -1 : 1));
-    const spin = new THREE.Vector3(THREE.MathUtils.randFloatSpread(1.2),
-      THREE.MathUtils.randFloat(.6, 1.45) * (Math.random() < .5 ? -1 : 1), THREE.MathUtils.randFloatSpread(1.8));
-    return { piece, isDot, travel, bend, spin, delay: THREE.MathUtils.randFloat(0, .045) };
+    if (isDot) {
+      return {
+        piece,
+        isDot: true,
+        travel: new THREE.Vector3(0, 0, 0),
+        bend: new THREE.Vector3(0, 0, 0),
+        spin: new THREE.Vector3(0, 0, 0),
+        delay: 0,
+        phase: 0,
+      };
+    }
+
+    const side = piece.origin.x < 0 ? -1 : 1; // -1 for '3' (left), +1 for 'M' (right)
+    // Move M (+X, +Y, -Z) and rotate (+X, +Y, +Z) so its bottom-right leg lifts cleanly away from the dot.
+    const travel = side > 0
+      ? new THREE.Vector3(4.2, 0.85, -1.25)
+      : new THREE.Vector3(-4.2, 0.25, -1.25);
+    const bend = side > 0
+      ? new THREE.Vector3(0.35, 0.45, -0.3)
+      : new THREE.Vector3(-0.35, -0.25, -0.3);
+    const spin = side > 0
+      ? new THREE.Vector3(0.18, 0.38, 0.22)
+      : new THREE.Vector3(-0.18, -0.38, -0.22);
+    const delay = side < 0 ? 0 : 0.015;
+    const phase = side < 0 ? 0.8 : 2.4;
+    return { piece, isDot: false, travel, bend, spin, delay, phase };
   });
+
   const target = new THREE.Vector3();
   const projected = new THREE.Vector3();
   const edge = new THREE.Vector3();
   const focus = new THREE.Vector3();
+
   const render = () => {
-    const aim = ease(progress / .42);
-    const zoom = ease((progress - .12) / .88);
+    const aim = ease(smoothProgress / .42);
+    const zoom = ease((smoothProgress - .12) / .88);
+    const idleWeight = 1 - ease(smoothProgress / .55);
+
     for (const { piece, isDot, travel, bend, spin, delay } of motions) {
-      const t = ease((progress - delay) / ((isDot ? .42 : .72) - delay));
+      if (isDot) {
+        piece.mesh.position.copy(piece.origin);
+        piece.mesh.rotation.set(0, 0, 0);
+        continue;
+      }
+      const t = ease((smoothProgress - delay) / (.72 - delay));
       const arc = Math.sin(Math.PI * t);
-      const amount = isDot ? arc : t;
-      piece.mesh.position.copy(piece.origin).addScaledVector(travel, amount)
+      piece.mesh.position
+        .copy(piece.origin)
+        .addScaledVector(travel, t)
         .addScaledVector(bend, Math.sin(2 * Math.PI * t) * arc);
-      piece.mesh.rotation.set(spin.x * amount, spin.y * amount, spin.z * amount);
+      piece.mesh.rotation.set(spin.x * t, spin.y * t, spin.z * t);
     }
-    assembly.rotation.set(.14 * (1 - aim), -.32 * (1 - aim), 0);
+
+    assembly.position.set(
+      pointer.x * 0.08 * (1 - aim),
+      Math.sin(elapsed * 1.1) * 0.085 * idleWeight - pointer.y * 0.06 * (1 - aim),
+      0,
+    );
+    assembly.rotation.set(
+      .14 * (1 - aim) + Math.sin(elapsed * 0.7) * 0.026 * idleWeight - pointer.y * 0.11 * (1 - aim),
+      -.32 * (1 - aim) + Math.cos(elapsed * 0.55) * 0.042 * idleWeight + pointer.x * 0.16 * (1 - aim),
+      Math.sin(elapsed * 0.45) * 0.014 * idleWeight - pointer.x * 0.025 * (1 - aim),
+    );
     assembly.updateMatrixWorld(true);
+
+    rim.position.x = 4 + Math.sin(elapsed * 0.65 + smoothProgress * 3.2) * 1.4;
     target.set(0, 0, dot.front).applyMatrix4(dot.mesh.matrixWorld);
     const distance = baseDistance * Math.pow(.065 / baseDistance, zoom);
-    camera.position.set(target.x * aim, target.y * aim, target.z + distance);
+    camera.position.set(
+      target.x * aim + pointer.x * 0.18 * (1 - aim),
+      target.y * aim - pointer.y * 0.14 * (1 - aim),
+      target.z + distance,
+    );
     focus.set(camera.position.x, camera.position.y, target.z);
     camera.lookAt(focus);
+    camera.rotateZ(Math.sin(Math.PI * zoom) * 0.032);
     camera.updateMatrixWorld(true);
+
     projected.copy(target).project(camera);
     edge.set(dot.radius * .72, 0, dot.front).applyMatrix4(dot.mesh.matrixWorld).project(camera);
     const x = (projected.x * .5 + .5) * host.clientWidth;
     const y = (-projected.y * .5 + .5) * host.clientHeight;
-    const opening = ease((progress - .42) / .2);
-    const radius = Math.min(Math.hypot(host.clientWidth, host.clientHeight) * 2, Math.abs(edge.x - projected.x) * .5 * host.clientWidth * opening);
+    const opening = ease((smoothProgress - .42) / .2);
+    const radius = Math.min(
+      Math.hypot(host.clientWidth, host.clientHeight) * 2,
+      Math.abs(edge.x - projected.x) * .5 * host.clientWidth * opening,
+    );
     portalHost.style.setProperty("--portal-x", `${x}px`);
     portalHost.style.setProperty("--portal-y", `${y}px`);
     portalHost.style.setProperty("--portal-radius", `${radius}px`);
-    material.opacity = 1 - ease((progress - .97) / .03);
+    material.opacity = 1 - ease((smoothProgress - .97) / .03);
     renderer.render(scene, camera);
-    host.dataset.progress = progress.toFixed(3);
+    host.dataset.progress = smoothProgress.toFixed(3);
+    onUpdate?.(smoothProgress, radius);
   };
+
+  const tick = (now: number) => {
+    rafId = 0;
+    if (!isVisible || document.hidden) return;
+    const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.05) : 0.016;
+    lastTime = now;
+    elapsed += dt;
+
+    smoothProgress = damp(smoothProgress, targetProgress, 8.5, dt);
+    if (Math.abs(targetProgress - smoothProgress) < 0.0004) smoothProgress = targetProgress;
+
+    pointer.x = damp(pointer.x, pointerTarget.x, 4.5, dt);
+    pointer.y = damp(pointer.y, pointerTarget.y, 4.5, dt);
+
+    render();
+    rafId = requestAnimationFrame(tick);
+  };
+
+  const startLoop = () => {
+    if (rafId || !isVisible || document.hidden) return;
+    lastTime = 0;
+    rafId = requestAnimationFrame(tick);
+  };
+
+  const stopLoop = () => {
+    if (!rafId) return;
+    cancelAnimationFrame(rafId);
+    rafId = 0;
+  };
+
+  const onPointerMove = (event: PointerEvent) => {
+    if (event.pointerType !== "mouse" && event.pointerType !== "pen") return;
+    const width = window.innerWidth || 1;
+    const height = window.innerHeight || 1;
+    pointerTarget.x = clamp((event.clientX / width) * 2 - 1, -1, 1);
+    pointerTarget.y = clamp((event.clientY / height) * 2 - 1, -1, 1);
+  };
+
+  const onPointerLeave = () => {
+    pointerTarget.x = 0;
+    pointerTarget.y = 0;
+  };
+
+  const onVisibilityChange = () => {
+    if (document.hidden) stopLoop();
+    else startLoop();
+  };
+
   const resize = () => {
     const width = host.clientWidth;
     const height = host.clientHeight;
@@ -127,14 +241,43 @@ export async function createLogoScene(host: HTMLElement, signal: AbortSignal, po
     renderer.setSize(width, height, false);
     render();
   };
+
   host.append(renderer.domElement);
   const observer = new ResizeObserver(resize);
   observer.observe(host);
+  const visibilityObserver = new IntersectionObserver(
+    ([entry]) => {
+      isVisible = entry.isIntersecting;
+      if (isVisible) startLoop();
+      else stopLoop();
+    },
+    { rootMargin: "200px" },
+  );
+  visibilityObserver.observe(portalHost);
+  window.addEventListener("pointermove", onPointerMove, { passive: true });
+  document.addEventListener("pointerleave", onPointerLeave);
+  document.addEventListener("visibilitychange", onVisibilityChange);
+
   resize();
+  startLoop();
+
   return {
-    setProgress(value: number) { progress = value; render(); },
+    setProgress(value: number, immediate = false) {
+      targetProgress = clamp(value, 0, 1);
+      if (immediate) {
+        smoothProgress = targetProgress;
+        render();
+      } else if (!rafId && isVisible && !document.hidden) {
+        startLoop();
+      }
+    },
     dispose() {
+      stopLoop();
       observer.disconnect();
+      visibilityObserver.disconnect();
+      window.removeEventListener("pointermove", onPointerMove);
+      document.removeEventListener("pointerleave", onPointerLeave);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       pieces.forEach(({ mesh }) => mesh.geometry.dispose());
       material.dispose();
       environment.dispose();

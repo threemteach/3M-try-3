@@ -1050,10 +1050,6 @@ html[dir="rtl"] .service-card-copy li {
   background: rgba(255, 255, 255, 0.2);
 }
 
-.mobile-language-toggle .language-toggle > span.absolute {
-  display: none;
-}
-
 html[dir="rtl"] .rtl-arrow {
   transform: scaleX(-1);
   transform-origin: center;
@@ -1162,15 +1158,6 @@ html[dir="rtl"] .projects-page-hero > p {
 .navbar-glass {
   position: relative;
   direction: ltr;
-}
-
-html[dir="rtl"] .navbar-glass .language-toggle > span.absolute {
-  left: 0.25rem !important;
-  right: auto !important;
-}
-
-html[dir="rtl"] .navbar-glass .language-toggle:hover > span.absolute {
-  transform: translateX(85%) !important;
 }
 
 .navbar-glass::after {
