@@ -731,11 +731,11 @@ html[dir='rtl'] .runway-intro h2,html[dir='rtl'] .runway-outro h3 { font: 700 40
 .service-carousel-dots button { display: flex; width: 32px; height: 44px; align-items: center; justify-content: center; }
 .service-carousel-dots span { display: block; width: 8px; height: 8px; border-radius: 50%; background: #b4a9c7; }
 .service-carousel-dots [aria-current='true'] span { background: #302451; }
-@media (max-width: 639px) {
+@media (max-width: 767px) {
   .service-card-number { top: 10px; inset-inline-end: 14px; font-size: 64px; }
-  .service-carousel { padding-top: 36px; }
+  .service-carousel { padding-top: 28px; }
   .service-carousel-deck { gap: 16px; }
-  .service-carousel-deck > article { top: calc(48px + var(--paper-index) * 8px); }
+  .service-carousel-deck > article { position: relative; top: auto; }
   .service-carousel-controls { margin-top: 20px; gap: 4px; }
   .service-cards-region { padding-bottom: 20px; }
 }
