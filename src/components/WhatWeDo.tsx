@@ -279,7 +279,7 @@ export default function WhatWeDo() {
                   <div
                     className={`relative z-10 transition-transform duration-500 ease-out ${
                       service.image === "/services/maintenance.png"
-                        ? "origin-bottom-left group-hover:scale-[1.03]"
+                        ? "origin-bottom group-hover:scale-[1.03]"
                         : "group-hover:-translate-y-1.5 group-hover:scale-[1.03]"
                     }`}
                     style={
@@ -296,9 +296,10 @@ export default function WhatWeDo() {
                         ? {
                             position: "absolute",
                             width: "92%",
-                            height: "92%",
+                            height: "96%",
                             bottom: "0",
-                            left: "0",
+                            left: "50%",
+                            transform: "translateX(-50%)",
                           }
                         : { width: "88%", height: "86%" }
                     }
@@ -309,7 +310,7 @@ export default function WhatWeDo() {
                       fill
                       sizes={service.href === "/services/ui-ux-design" ? "(max-width: 1100px) 83vw, 910px" : "(max-width: 640px) 80vw, 480px"}
                       className={`object-contain drop-shadow-[0_18px_28px_rgba(18,10,36,0.35)] ${
-                        service.image === "/services/maintenance.png" ? "object-left-bottom" : "object-center"
+                        service.image === "/services/maintenance.png" ? "object-bottom" : "object-center"
                       }`}
                     />
                   </div>
