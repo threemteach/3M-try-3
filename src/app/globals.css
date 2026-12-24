@@ -689,14 +689,39 @@ html[dir='rtl'] .runway-intro h2,html[dir='rtl'] .runway-outro h3 { font: 700 40
   opacity: clamp(0, calc((var(--paper-progress, 0) - var(--paper-index) + 1) * 30), 1);
   transition: none;
 }
+.service-card-maximal {
+  background:
+    radial-gradient(circle at 82% 20%, rgb(156 128 228 / 26%), transparent 52%),
+    radial-gradient(circle at 14% 85%, rgb(110 86 178 / 22%), transparent 46%),
+    linear-gradient(135deg, #382a60 0%, #302451 55%, #23193e 100%);
+  box-shadow:
+    0 24px 60px -18px rgb(24 16 48 / 52%),
+    inset 0 1px 0 rgb(255 255 255 / 32%);
+}
+.service-maximal-grid {
+  background-image: conic-gradient(
+    rgb(255 255 255 / 4.5%) 90deg,
+    transparent 90deg 180deg,
+    rgb(255 255 255 / 4.5%) 180deg 270deg,
+    transparent 270deg
+  );
+  background-size: 56px 56px;
+  mask-image: radial-gradient(circle at 50% 50%, #000 30%, transparent 88%);
+}
+.service-maximal-ghost-num {
+  font-family: 'MedulaOne', serif;
+  font-size: clamp(120px, 16vw, 210px);
+  line-height: 0.85;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgb(255 255 255 / 12%);
+}
+@media (min-width: 768px) {
+  .service-card-maximal {
+    min-height: 416px;
+  }
+}
 .service-card-number {
-  position: absolute;
-  top: 12px;
-  left: 20px;
-  color: rgb(255 255 255 / 10%);
-  font: 400 96px/1 'MedulaOne', serif;
-  pointer-events: none;
-  user-select: none;
+  display: none;
 }
 .service-carousel-controls { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 24px; }
 .service-carousel-controls > button {
@@ -712,7 +737,7 @@ html[dir='rtl'] .runway-intro h2,html[dir='rtl'] .runway-outro h3 { font: 700 40
 .service-carousel-dots span { display: block; width: 8px; height: 8px; border-radius: 50%; background: #b4a9c7; }
 .service-carousel-dots [aria-current='true'] span { background: #302451; }
 @media (max-width: 639px) {
-  .service-card-number { top: 8px; left: 12px; font-size: 64px; }
+  .service-card-number { top: 10px; inset-inline-end: 14px; font-size: 64px; }
   .service-carousel { padding-top: 36px; }
   .service-carousel-deck { gap: 16px; }
   .service-carousel-deck > article { top: calc(48px + var(--paper-index) * 8px); }
@@ -1017,18 +1042,16 @@ html[dir="rtl"] .service-card-copy {
 }
 
 html[dir="rtl"] .service-card-copy h3 {
-  font-size: clamp(16px, 3.5vw, 58px) !important;
-  line-height: 1.12 !important;
+  font-size: clamp(22px, 3vw, 42px);
+  line-height: 1.2;
 }
 
 html[dir="rtl"] .service-card-copy p {
-  font-size: clamp(8.5px, 1.55vw, 20px) !important;
-  line-height: 1.45 !important;
+  line-height: 1.65;
 }
 
 html[dir="rtl"] .service-card-copy li {
-  font-size: clamp(8.5px, 1.45vw, 19px) !important;
-  line-height: 1.35 !important;
+  line-height: 1.4;
 }
 
 .mobile-language-toggle {
