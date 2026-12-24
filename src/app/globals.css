@@ -738,6 +738,7 @@ html[dir='rtl'] .runway-intro h2,html[dir='rtl'] .runway-outro h3 { font: 700 40
   .service-carousel-deck > article { position: sticky; top: calc(58px + var(--paper-index) * 8px); }
   .service-carousel-controls { margin-top: 20px; gap: 4px; }
   .service-cards-region { padding-bottom: 20px; }
+  html[dir="rtl"] .service-card-copy { text-align: center; }
 }
 @media (prefers-reduced-motion: reduce) {
   .service-carousel-deck > article { position: relative; top: auto; }

@@ -145,9 +145,9 @@ export default function WhatWeDo() {
                 <div aria-hidden="true" className="service-maximal-grid pointer-events-none absolute inset-0" />
 
                 {/* Text Content */}
-                <div className="service-card-copy relative z-10 flex flex-1 flex-col justify-between gap-3 p-4 sm:gap-4 sm:p-8 lg:p-11 md:w-[56%]">
-                  <div>
-                    <div className="mb-2 flex items-center gap-2.5 sm:mb-3">
+                <div className="service-card-copy relative z-10 flex flex-1 flex-col items-center justify-between gap-3 p-4 text-center md:items-start md:text-start sm:gap-4 sm:p-8 lg:p-11 md:w-[56%]">
+                  <div className="flex flex-col items-center md:items-start">
+                    <div className="mb-2 flex items-center justify-center gap-2.5 md:justify-start sm:mb-3">
                       <span
                         data-preserve-font="true"
                         className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-2.5 py-0.5 text-[10.5px] font-bold tracking-[0.16em] text-white sm:px-3 sm:py-1 sm:text-xs"
@@ -175,7 +175,7 @@ export default function WhatWeDo() {
                   </div>
 
                   {/* On-Brand Feature Chips */}
-                  <ul className="flex flex-wrap gap-1.5 sm:gap-2">
+                  <ul className="flex flex-wrap justify-center gap-1.5 md:justify-start sm:gap-2">
                     {service.features.map((feat, fIdx) => (
                       <li
                         key={fIdx}
