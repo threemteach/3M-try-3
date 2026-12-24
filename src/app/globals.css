@@ -735,7 +735,7 @@ html[dir='rtl'] .runway-intro h2,html[dir='rtl'] .runway-outro h3 { font: 700 40
   .service-card-number { top: 10px; inset-inline-end: 14px; font-size: 64px; }
   .service-carousel { padding-top: 28px; }
   .service-carousel-deck { gap: 16px; }
-  .service-carousel-deck > article { position: relative; top: auto; }
+  .service-carousel-deck > article { position: sticky; top: calc(58px + var(--paper-index) * 8px); }
   .service-carousel-controls { margin-top: 20px; gap: 4px; }
   .service-cards-region { padding-bottom: 20px; }
 }

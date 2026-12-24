@@ -137,7 +137,7 @@ export default function WhatWeDo() {
             return (
               <article
                 key={idx}
-                className={`service-card-maximal group relative w-full rounded-[24px] sm:rounded-[32px] border border-white/35 overflow-hidden flex flex-col-reverse md:flex-row transition-colors duration-300 hover:border-white/55 ${
+                className={`service-card-maximal group relative w-full rounded-[24px] sm:rounded-[32px] border border-white/35 overflow-hidden flex flex-col md:flex-row transition-colors duration-300 hover:border-white/55 ${
                   isReversed ? "md:flex-row-reverse" : ""
                 }`}
               >
@@ -145,48 +145,48 @@ export default function WhatWeDo() {
                 <div aria-hidden="true" className="service-maximal-grid pointer-events-none absolute inset-0" />
 
                 {/* Text Content */}
-                <div className="service-card-copy relative z-10 flex flex-1 flex-col justify-between gap-4 p-6 sm:p-8 lg:p-11 md:w-[56%]">
+                <div className="service-card-copy relative z-10 flex flex-1 flex-col justify-between gap-3 p-4 sm:gap-4 sm:p-8 lg:p-11 md:w-[56%]">
                   <div>
-                    <div className="mb-3 flex items-center gap-2.5">
+                    <div className="mb-2 flex items-center gap-2.5 sm:mb-3">
                       <span
                         data-preserve-font="true"
-                        className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[11px] font-bold tracking-[0.16em] text-white sm:text-xs"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-2.5 py-0.5 text-[10.5px] font-bold tracking-[0.16em] text-white sm:px-3 sm:py-1 sm:text-xs"
                       >
                         <span className="text-[#d8caff]">✦</span>
                         <span>{stepNumber}</span>
                       </span>
-                      <span className="h-px w-10 bg-white/30" />
+                      <span className="h-px w-8 bg-white/30 sm:w-10" />
                       <span aria-hidden="true" className="text-xs text-white/50">✦</span>
                     </div>
 
                     <h3
                       style={{ fontFamily: '"MedulaOne", serif' }}
-                      className="bg-gradient-to-b from-white to-white/80 bg-clip-text text-transparent text-[28px] leading-[1.08] sm:text-[40px] lg:text-[56px] mb-2.5"
+                      className="bg-gradient-to-b from-white to-white/80 bg-clip-text text-transparent text-[24px] leading-[1.08] sm:text-[40px] lg:text-[56px] mb-1.5 sm:mb-2.5"
                     >
                       {service.title}
                     </h3>
 
                     <p
                       style={{ fontFamily: 'var(--font-sans)' }}
-                      className="max-w-[46ch] text-[13.5px] leading-relaxed text-white/80 sm:text-[15.5px] lg:text-[17px]"
+                      className="max-w-[46ch] text-[12.5px] leading-snug text-white/80 sm:text-[15.5px] sm:leading-relaxed lg:text-[17px]"
                     >
                       {service.description}
                     </p>
                   </div>
 
                   {/* On-Brand Feature Chips */}
-                  <ul className="flex flex-wrap gap-2">
+                  <ul className="flex flex-wrap gap-1.5 sm:gap-2">
                     {service.features.map((feat, fIdx) => (
                       <li
                         key={fIdx}
                         style={{ fontFamily: 'var(--font-sans)' }}
-                        className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.08] px-3.5 py-2 text-[11.5px] font-semibold text-white/95 backdrop-blur-sm transition-all duration-200 hover:border-white/30 hover:bg-white/[0.14] sm:text-[13px]"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.08] px-2.5 py-1 text-[11px] font-semibold text-white/95 backdrop-blur-sm transition-all duration-200 hover:border-white/30 hover:bg-white/[0.14] sm:gap-2 sm:px-3.5 sm:py-2 sm:text-[13px]"
                       >
-                        <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-white/95 text-[#302451]">
+                        <span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-white/95 text-[#302451] sm:h-4 sm:w-4">
                           <svg
                             viewBox="0 0 14 14"
                             fill="none"
-                            className="h-2.5 w-2.5"
+                            className="h-2 w-2 sm:h-2.5 sm:w-2.5"
                             aria-hidden="true"
                           >
                             <path
@@ -203,10 +203,10 @@ export default function WhatWeDo() {
                     ))}
                   </ul>
 
-                  <div className="pt-1">
+                  <div className="pt-0.5 sm:pt-1">
                     <Link
                       href={`${prefix}${service.href}`}
-                      className="group/btn inline-flex w-fit items-center gap-2 rounded-full bg-white px-6 py-2.5 text-xs font-bold text-[#302451] shadow-[0_10px_25px_-6px_rgba(0,0,0,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#f0edf5] hover:shadow-[0_14px_30px_-6px_rgba(255,255,255,0.28)] sm:px-7 sm:py-3 sm:text-sm"
+                      className="group/btn inline-flex w-fit items-center gap-2 rounded-full bg-white px-5 py-2 text-xs font-bold text-[#302451] shadow-[0_10px_25px_-6px_rgba(0,0,0,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#f0edf5] hover:shadow-[0_14px_30px_-6px_rgba(255,255,255,0.28)] sm:px-7 sm:py-3 sm:text-sm"
                     >
                       <span>Learn more</span>
                       <span className="sr-only"> about {service.linkLabel}</span>
@@ -229,35 +229,35 @@ export default function WhatWeDo() {
                 </div>
 
                 {/* Image Area */}
-                <div className="relative flex h-[220px] w-full shrink-0 items-center justify-center sm:h-[265px] md:h-auto md:w-[44%]">
+                <div className="relative flex h-[170px] w-full shrink-0 items-center justify-center sm:h-[250px] md:h-auto md:w-[44%]">
                   {/* Concentric Orbital Rings */}
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute rounded-full border border-dashed border-white/25 transition-transform duration-700 ease-out group-hover:rotate-12 group-hover:scale-105"
                     style={{
-                      width: "clamp(190px, 38vw, 390px)",
-                      height: "clamp(190px, 38vw, 390px)",
+                      width: "clamp(155px, 38vw, 390px)",
+                      height: "clamp(155px, 38vw, 390px)",
                     }}
                   />
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute rounded-full border border-white/15"
                     style={{
-                      width: "clamp(210px, 41vw, 420px)",
-                      height: "clamp(210px, 41vw, 420px)",
+                      width: "clamp(172px, 41vw, 420px)",
+                      height: "clamp(172px, 41vw, 420px)",
                     }}
                   />
 
                   {/* Brand Starburst Accents */}
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute top-6 end-8 text-xl text-white/60 transition-transform duration-500 group-hover:rotate-45 group-hover:scale-125"
+                    className="pointer-events-none absolute top-3 end-6 text-base text-white/60 transition-transform duration-500 group-hover:rotate-45 group-hover:scale-125 sm:top-6 sm:end-8 sm:text-xl"
                   >
                     ✦
                   </span>
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute bottom-7 start-6 text-base text-[#d8caff]/70 transition-transform duration-500 group-hover:-rotate-45 group-hover:scale-125"
+                    className="pointer-events-none absolute bottom-4 start-5 text-sm text-[#d8caff]/70 transition-transform duration-500 group-hover:-rotate-45 group-hover:scale-125 sm:bottom-7 sm:start-6 sm:text-base"
                   >
                     ✦
                   </span>
@@ -267,10 +267,10 @@ export default function WhatWeDo() {
                     <div
                       className="service-card-circle absolute rounded-full transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                       style={{
-                        width: "clamp(165px, 34vw, 345px)",
-                        height: "clamp(165px, 34vw, 345px)",
+                        width: "clamp(135px, 34vw, 345px)",
+                        height: "clamp(135px, 34vw, 345px)",
                         background: "radial-gradient(circle at 35% 30%, #ffffff 0%, #f5f2fb 78%, #eae3f7 100%)",
-                        boxShadow: "0 0 0 12px rgba(255,255,255,0.06), 0 24px 48px rgba(14,8,30,0.42), inset 0 -8px 18px rgba(120,96,184,0.1)",
+                        boxShadow: "0 0 0 10px rgba(255,255,255,0.06), 0 24px 48px rgba(14,8,30,0.42), inset 0 -8px 18px rgba(120,96,184,0.1)",
                       }}
                     />
                   )}
