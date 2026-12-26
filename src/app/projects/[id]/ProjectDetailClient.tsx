@@ -44,10 +44,17 @@ export default function ProjectDetailClient({ project, locale = "en" }: { projec
           <h2 id="gallery-label" className="text-2xl font-bold">{ar ? "صور المشروع" : "Project gallery"}</h2>
           <span dir="ltr" aria-live="polite" className="text-sm tabular-nums text-[#655675]">{index + 1} / {images.length}</span>
         </div>
-        <img src={images[index]} alt={`${project.title} · ${index + 1}`} className="block h-auto w-full rounded-2xl" />
+        <div className="flex items-center justify-center overflow-hidden rounded-2xl border border-[#302451]/10 bg-white/70 p-3 sm:p-5">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={images[index]}
+            alt={`${project.title} · ${index + 1}`}
+            className="block h-auto max-h-[72vh] w-auto max-w-full rounded-xl object-contain"
+          />
+        </div>
         {images.length > 1 && <div className="mt-3 flex gap-3 overflow-x-auto p-1">
-          {images.map((src, i) => <button key={src} type="button" onClick={() => setSelected(i)} aria-label={`${ar ? "عرض الصورة" : "View image"} ${i + 1}`} aria-pressed={index === i} className={`relative h-14 w-20 shrink-0 overflow-hidden rounded-lg border-2 sm:h-16 sm:w-24 ${i === index ? "border-[#634585]" : "border-transparent opacity-75 hover:opacity-100"}`}>
-            <Image alt="" src={src} unoptimized={src.startsWith("https://")} fill sizes="96px" className="object-cover object-top" />
+          {images.map((src, i) => <button key={src} type="button" onClick={() => setSelected(i)} aria-label={`${ar ? "عرض الصورة" : "View image"} ${i + 1}`} aria-pressed={index === i} className={`relative h-14 w-20 shrink-0 overflow-hidden rounded-lg border-2 bg-[#efeaf6] sm:h-16 sm:w-24 ${i === index ? "border-[#634585]" : "border-transparent opacity-75 hover:opacity-100"}`}>
+            <Image alt="" src={src} unoptimized={src.startsWith("https://")} fill sizes="96px" className="object-contain p-0.5" />
           </button>)}
         </div>}
       </section>}

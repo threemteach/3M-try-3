@@ -3,6 +3,21 @@
 import Image from "next/image";
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import {
+  Check,
+  Globe,
+  ImagePlus,
+  Languages,
+  Layers,
+  Monitor,
+  Plus,
+  Save,
+  Smartphone,
+  Sparkles,
+  Trash2,
+  Upload,
+  X,
+} from "lucide-react";
 import type { Project, ProjectFeature } from "@/lib/projects";
 import FeatureIcon, { featureIconOptions } from "@/components/FeatureIcon";
 import ImageCropper from "@/components/admin/ImageCropper";
@@ -27,7 +42,17 @@ const cropConfig: Record<
 };
 
 function TranslateButton({ loading, onClick }: { loading: boolean; onClick: () => void }) {
-  return <button type="button" disabled={loading} onClick={onClick} className="rounded-full bg-[#302451]/10 px-3 py-1 text-[10px] font-bold text-[#302451] hover:bg-[#302451]/15 disabled:opacity-50">{loading ? "Translating…" : "Auto translate"}</button>;
+  return (
+    <button
+      type="button"
+      disabled={loading}
+      onClick={onClick}
+      className="inline-flex items-center gap-1 rounded-full border border-[#302451]/15 bg-[#f3effb] px-2.5 py-1 text-[10px] font-bold text-[#302451] transition hover:bg-[#e7dff7] disabled:opacity-50"
+    >
+      <Languages size={11} />
+      {loading ? "Translating…" : "Auto translate"}
+    </button>
+  );
 }
 
 function slugify(value: string) {
@@ -53,6 +78,9 @@ export default function ProjectForm({ project }: { project?: Project }) {
   );
   const [descriptionAr, setDescriptionAr] = useState(project?.descriptionAr ?? "");
   const [longDescriptionAr, setLongDescriptionAr] = useState(project?.longDescriptionAr ?? "");
+  const [descLen, setDescLen] = useState(project?.description.length ?? 0);
+  const [longDescLen, setLongDescLen] = useState(project?.longDescription.length ?? 0);
+  const [isPublished, setIsPublished] = useState(project?.isPublished ?? false);
   const [translating, setTranslating] = useState("");
   const [galleryPaths, setGalleryPaths] = useState(project?.galleryPaths ?? []);
   const [coverPreview, setCoverPreview] = useState(project?.image ?? "");
@@ -77,7 +105,7 @@ export default function ProjectForm({ project }: { project?: Project }) {
     [project]
   );
 
-  function queueGalleryCrop(files: File[]) {
+  function addGalleryFiles(files: File[]) {
     if (!files.length) return;
     const available = Math.max(0, 12 - galleryPaths.length - galleryFiles.length);
     const accepted = files.slice(0, available);
@@ -85,7 +113,14 @@ export default function ProjectForm({ project }: { project?: Project }) {
       setError("The gallery can contain up to 12 images.");
       return;
     }
-    setCropRequest({ kind: "gallery", file: accepted[0], remaining: accepted.slice(1) });
+    setGalleryFiles((current) => [
+      ...current,
+      ...accepted.map((file) => ({
+        id: crypto.randomUUID(),
+        file,
+        preview: URL.createObjectURL(file),
+      })),
+    ]);
   }
 
   function acceptCrop(file: File) {
@@ -209,87 +244,337 @@ export default function ProjectForm({ project }: { project?: Project }) {
   }
 
   const fieldClass =
-    "mt-2 w-full rounded-2xl border border-[#302451]/15 bg-white/80 px-4 py-3 text-sm text-[#302451] outline-none transition placeholder:text-[#302451]/35 focus:border-[#302451]/50 focus:ring-4 focus:ring-[#302451]/8";
+    "mt-1.5 w-full rounded-xl border border-[#ded9ea] bg-[#faf9fc] px-3.5 py-2.5 text-sm text-[#1f1b2d] outline-none transition placeholder:text-[#9c95ad] focus:border-[#302451]/50 focus:bg-white focus:ring-3 focus:ring-[#302451]/10";
+  const cardClass =
+    "rounded-2xl border border-[#e4e0ee] bg-white p-5 shadow-[0_6px_24px_-14px_rgba(31,27,45,0.1)] sm:p-6";
 
   return (
-    <form ref={formRef} onSubmit={submit} className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-      <div className="space-y-6">
-        <section className="rounded-[26px] border border-white bg-white/70 p-5 shadow-sm backdrop-blur-xl sm:p-7">
-          <h2 className="text-lg font-bold">Project basics</h2>
-          <p className="mt-1 text-xs text-[#625b70]">The primary content visitors see on project cards and pages.</p>
-          <div className="mt-6 grid gap-5 sm:grid-cols-2">
-            <label className="text-xs font-bold">Project title
-              <input name="title" required maxLength={120} defaultValue={project?.title} className={fieldClass}
-                onChange={(event) => !slugTouched && setSlug(slugify(event.target.value))} />
+    <form ref={formRef} onSubmit={submit} className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+      {/* Sticky Top Action Bar */}
+      <div className="lg:col-span-2 sticky top-[68px] z-30 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#e4e0ee] bg-white/90 px-4 py-3 shadow-[0_10px_30px_-14px_rgba(31,27,45,0.14)] backdrop-blur-xl sm:px-5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold ${
+              isPublished ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-800"
+            }`}
+          >
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                isPublished ? "bg-emerald-500" : "bg-amber-500"
+              }`}
+            />
+            {isPublished ? "Published" : "Draft"}
+          </span>
+          <span className="inline-flex items-center gap-1 text-xs font-medium text-[#6b6578]">
+            <Globe size={13} className="text-[#8a8499]" />
+            <span>/projects/{slug || "…"}</span>
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2.5">
+          {error && (
+            <span role="alert" className="text-xs font-semibold text-red-600">
+              {error}
+            </span>
+          )}
+          <button
+            type="submit"
+            disabled={pending}
+            className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#302451] px-5 text-xs font-bold text-white shadow-sm transition hover:bg-[#41326c] disabled:opacity-60"
+          >
+            <Save size={14} />
+            {pending ? "Saving…" : project ? "Save changes" : "Create project"}
+          </button>
+        </div>
+      </div>
+
+      <div className="space-y-6 pb-8">
+        {/* 01 Project Basics */}
+        <section className={cardClass}>
+          <div className="flex items-center gap-2.5 border-b border-[#f0edf6] pb-4">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#f3effb] text-xs font-extrabold text-[#302451]">
+              01
+            </span>
+            <div>
+              <h2 className="text-base font-bold text-[#1f1b2d]">Project Basics</h2>
+              <p className="text-xs text-[#6b6578]">Primary metadata displayed on cards and project headers.</p>
+            </div>
+          </div>
+
+          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            <label className="text-xs font-bold text-[#302451]">
+              Project title *
+              <input
+                name="title"
+                required
+                maxLength={120}
+                defaultValue={project?.title}
+                placeholder="e.g. Evolve Commerce Platform"
+                className={fieldClass}
+                onChange={(event) => !slugTouched && setSlug(slugify(event.target.value))}
+              />
             </label>
-            <label className="text-xs font-bold">URL slug
-              <input name="slugDisplay" required value={slug} onChange={(event) => { setSlugTouched(true); setSlug(slugify(event.target.value)); }} className={fieldClass} />
+            <label className="text-xs font-bold text-[#302451]">
+              URL slug *
+              <input
+                name="slugDisplay"
+                required
+                value={slug}
+                onChange={(event) => {
+                  setSlugTouched(true);
+                  setSlug(slugify(event.target.value));
+                }}
+                placeholder="evolve-commerce-platform"
+                className={fieldClass}
+              />
             </label>
-            <label className="text-xs font-bold">Category
-              <input name="category" required maxLength={120} defaultValue={project?.category} className={fieldClass} />
+            <label className="text-xs font-bold text-[#302451]">
+              Category *
+              <input
+                name="category"
+                required
+                maxLength={120}
+                defaultValue={project?.category}
+                placeholder="Web Application / E-Commerce"
+                className={fieldClass}
+              />
             </label>
-            <label className="text-xs font-bold">Client
-              <input name="client" maxLength={120} defaultValue={project?.client ?? ""} className={fieldClass} />
+            <label className="text-xs font-bold text-[#302451]">
+              Client
+              <input
+                name="client"
+                maxLength={120}
+                defaultValue={project?.client ?? ""}
+                placeholder="Client or brand name"
+                className={fieldClass}
+              />
             </label>
-            <label className="text-xs font-bold">Completion date
-              <input name="completionDate" maxLength={50} defaultValue={project?.completionDate ?? ""} placeholder="2026 or July 2026" className={fieldClass} />
+            <label className="text-xs font-bold text-[#302451]">
+              Completion date
+              <input
+                name="completionDate"
+                maxLength={50}
+                defaultValue={project?.completionDate ?? ""}
+                placeholder="2026 or July 2026"
+                className={fieldClass}
+              />
             </label>
-            <label className="text-xs font-bold">Display order
-              <input name="displayOrder" type="number" min={0} max={9999} defaultValue={project?.displayOrder ?? 0} className={fieldClass} />
+            <label className="text-xs font-bold text-[#302451]">
+              Display order
+              <input
+                name="displayOrder"
+                type="number"
+                min={0}
+                max={9999}
+                defaultValue={project?.displayOrder ?? 0}
+                className={fieldClass}
+              />
             </label>
           </div>
-          <label className="mt-5 block text-xs font-bold">Short description
-            <textarea name="description" required minLength={10} maxLength={500} rows={3} defaultValue={project?.description} className={fieldClass} />
+
+          <label className="mt-4 block text-xs font-bold text-[#302451]">
+            <span className="flex items-center justify-between">
+              <span>Short description *</span>
+              <span className="text-[10px] font-medium text-[#8a8499]">{descLen}/500</span>
+            </span>
+            <textarea
+              name="description"
+              required
+              minLength={10}
+              maxLength={500}
+              rows={3}
+              defaultValue={project?.description}
+              onChange={(event) => setDescLen(event.target.value.length)}
+              placeholder="Concise summary shown on project cards…"
+              className={fieldClass}
+            />
           </label>
-          <label className="mt-5 block text-xs font-bold">Full project description
-            <textarea name="longDescription" required minLength={20} maxLength={5000} rows={6} defaultValue={project?.longDescription} className={fieldClass} />
+
+          <label className="mt-4 block text-xs font-bold text-[#302451]">
+            <span className="flex items-center justify-between">
+              <span>Full project description *</span>
+              <span className="text-[10px] font-medium text-[#8a8499]">{longDescLen}/5000</span>
+            </span>
+            <textarea
+              name="longDescription"
+              required
+              minLength={20}
+              maxLength={5000}
+              rows={5}
+              defaultValue={project?.longDescription}
+              onChange={(event) => setLongDescLen(event.target.value.length)}
+              placeholder="Detailed overview, challenge, solution, and impact…"
+              className={fieldClass}
+            />
           </label>
-          <label className="mt-5 block text-xs font-bold">Live project URL
-            <input name="liveUrl" type="url" required defaultValue={project?.liveUrl} placeholder="https://example.com" className={fieldClass} />
+
+          <label className="mt-4 block text-xs font-bold text-[#302451]">
+            Live project URL *
+            <input
+              name="liveUrl"
+              type="url"
+              required
+              defaultValue={project?.liveUrl}
+              placeholder="https://example.com"
+              className={fieldClass}
+            />
           </label>
         </section>
 
-        <section dir="rtl" className="rounded-[26px] border border-[#302451]/10 bg-[#f7f4fb] p-5 text-right shadow-sm sm:p-7">
-          <h2 className="text-lg font-bold">المحتوى العربي</h2>
-          <p className="mt-1 text-xs text-[#625b70]">يُترجم الوصف فقط. يبقى اسم المشروع والتصنيف والعميل والتاريخ والرابط باللغة الإنجليزية في النسختين.</p>
-          <label className="mt-5 block text-xs font-bold"><span className="flex items-center justify-between gap-2">الوصف المختصر <TranslateButton loading={translating === "descriptionAr"} onClick={() => translateText("descriptionAr", englishValue("description"), setDescriptionAr)} /></span><textarea name="descriptionAr" required minLength={10} maxLength={500} rows={3} value={descriptionAr} onChange={(event) => setDescriptionAr(event.target.value)} className={fieldClass} /></label>
-          <label className="mt-5 block text-xs font-bold"><span className="flex items-center justify-between gap-2">الوصف الكامل <TranslateButton loading={translating === "longDescriptionAr"} onClick={() => translateText("longDescriptionAr", englishValue("longDescription"), setLongDescriptionAr)} /></span><textarea name="longDescriptionAr" required minLength={20} maxLength={5000} rows={6} value={longDescriptionAr} onChange={(event) => setLongDescriptionAr(event.target.value)} className={fieldClass} /></label>
+        {/* 02 Arabic Content */}
+        <section dir="rtl" className="rounded-2xl border border-[#ded6ef] bg-[#f8f6fc] p-5 text-right shadow-[0_6px_24px_-14px_rgba(31,27,45,0.08)] sm:p-6">
+          <div className="flex items-center gap-2.5 border-b border-[#e8e2f4] pb-4">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#302451] text-xs font-extrabold text-white">
+              02
+            </span>
+            <div>
+              <h2 className="text-base font-bold text-[#1f1b2d]">المحتوى العربي</h2>
+              <p className="text-xs text-[#6b6578]">
+                يُترجم الوصف فقط. يبقى اسم المشروع والتصنيف والعميل والتاريخ والرابط بالإنجليزية.
+              </p>
+            </div>
+          </div>
+
+          <label className="mt-5 block text-xs font-bold text-[#302451]">
+            <span className="flex items-center justify-between gap-2">
+              <span>الوصف المختصر *</span>
+              <TranslateButton
+                loading={translating === "descriptionAr"}
+                onClick={() => translateText("descriptionAr", englishValue("description"), setDescriptionAr)}
+              />
+            </span>
+            <textarea
+              name="descriptionAr"
+              required
+              minLength={10}
+              maxLength={500}
+              rows={3}
+              value={descriptionAr}
+              onChange={(event) => setDescriptionAr(event.target.value)}
+              className={fieldClass}
+            />
+          </label>
+
+          <label className="mt-4 block text-xs font-bold text-[#302451]">
+            <span className="flex items-center justify-between gap-2">
+              <span>الوصف الكامل *</span>
+              <TranslateButton
+                loading={translating === "longDescriptionAr"}
+                onClick={() =>
+                  translateText("longDescriptionAr", englishValue("longDescription"), setLongDescriptionAr)
+                }
+              />
+            </span>
+            <textarea
+              name="longDescriptionAr"
+              required
+              minLength={20}
+              maxLength={5000}
+              rows={5}
+              value={longDescriptionAr}
+              onChange={(event) => setLongDescriptionAr(event.target.value)}
+              className={fieldClass}
+            />
+          </label>
         </section>
 
-        <section className="rounded-[26px] border border-white bg-white/70 p-5 shadow-sm backdrop-blur-xl sm:p-7">
-          <h2 className="text-lg font-bold">Technology tags</h2>
+        {/* 03 Technology Tags */}
+        <section className={cardClass}>
+          <div className="flex items-center justify-between border-b border-[#f0edf6] pb-4">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#f3effb] text-xs font-extrabold text-[#302451]">
+                03
+              </span>
+              <div>
+                <h2 className="text-base font-bold text-[#1f1b2d]">Technology Stack</h2>
+                <p className="text-xs text-[#6b6578]">Up to 12 technologies shown on the project detail page.</p>
+              </div>
+            </div>
+            <span className="rounded-lg bg-[#f3effb] px-2.5 py-1 text-[11px] font-bold text-[#302451]">
+              {tags.length}/12
+            </span>
+          </div>
+
           <div className="mt-4 flex gap-2">
-            <input value={tagInput} onChange={(event) => setTagInput(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); addTag(); } }} placeholder="Add a technology" className={`${fieldClass} mt-0`} />
-            <button type="button" onClick={addTag} className="rounded-2xl bg-[#302451] px-5 text-sm font-bold text-white">Add</button>
+            <input
+              value={tagInput}
+              onChange={(event) => setTagInput(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  addTag();
+                }
+              }}
+              placeholder="Add a technology (e.g. Next.js, Supabase, Stripe)"
+              className={`${fieldClass} mt-0`}
+            />
+            <button
+              type="button"
+              onClick={addTag}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#302451] px-4 text-xs font-bold text-white transition hover:bg-[#41326c]"
+            >
+              <Plus size={14} /> Add
+            </button>
           </div>
           <div className="mt-4 flex flex-wrap gap-2">
             {tags.map((tag) => (
-              <button key={tag} type="button" onClick={() => setTags(tags.filter((item) => item !== tag))} className="rounded-full bg-[#302451] px-4 py-2 text-xs font-bold text-white" title="Remove tag">
-                {tag} <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              <button
+                key={tag}
+                type="button"
+                onClick={() => setTags(tags.filter((item) => item !== tag))}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#e4e0ee] bg-[#f6f4fb] px-3.5 py-1.5 text-xs font-bold text-[#302451] transition hover:border-red-200 hover:bg-red-50 hover:text-red-700"
+                title="Remove tag"
+              >
+                <span>{tag}</span>
+                <X size={12} />
               </button>
             ))}
           </div>
         </section>
 
-        <section className="rounded-[26px] border border-white bg-white/70 p-5 shadow-sm backdrop-blur-xl sm:p-7">
-          <div className="flex items-center justify-between">
-            <div><h2 className="text-lg font-bold">Project highlights</h2><p className="mt-1 text-xs text-[#625b70]">Add the feature cards used on the project page.</p></div>
-            <button type="button" onClick={() => { setFeatures([...features, { ...emptyFeature }]); setFeaturesAr([...featuresAr, { ...emptyFeature }]); }} className="inline-flex items-center gap-1.5 rounded-full bg-[#302451]/8 px-4 py-2 text-xs font-bold"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg> Feature</button>
+        {/* 04 Project Highlights (Paired EN + AR) */}
+        <section className={cardClass}>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#f0edf6] pb-4">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#f3effb] text-xs font-extrabold text-[#302451]">
+                04
+              </span>
+              <div>
+                <h2 className="text-base font-bold text-[#1f1b2d]">Project Highlights (EN &amp; AR)</h2>
+                <p className="text-xs text-[#6b6578]">Feature cards paired with their Arabic translations.</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setFeatures([...features, { ...emptyFeature }]);
+                setFeaturesAr([...featuresAr, { ...emptyFeature }]);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#302451] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#41326c]"
+            >
+              <Plus size={14} /> Add feature
+            </button>
           </div>
+
           <div className="mt-5 space-y-4">
             {features.map((feature, index) => (
-              <div key={index} className="grid gap-3 rounded-2xl border border-[#302451]/10 bg-white/65 p-4 sm:grid-cols-[190px_1fr_auto]">
-                <label className="text-[10px] font-bold uppercase tracking-[.08em] text-[#302451]/55">
-                  Icon
-                  <div className="mt-2 flex items-center gap-2">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#302451] text-white">
-                      <FeatureIcon name={feature.icon} className="h-5 w-5" />
+              <div
+                key={index}
+                className="rounded-2xl border border-[#e4e0ee] bg-[#faf9fc] p-4"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#ece9f4] pb-3">
+                  <div className="flex items-center gap-2.5">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#302451] text-white">
+                      <FeatureIcon name={feature.icon} className="h-4 w-4" />
                     </span>
                     <select
                       aria-label="Feature icon"
                       value={feature.icon}
-                      onChange={(event) => { updateFeature(index, "icon", event.target.value); updateFeatureAr(index, "icon", event.target.value); }}
-                      className="min-w-0 flex-1 rounded-xl border border-[#302451]/15 bg-white px-2 py-3 text-xs font-semibold normal-case tracking-normal outline-none"
+                      onChange={(event) => {
+                        updateFeature(index, "icon", event.target.value);
+                        updateFeatureAr(index, "icon", event.target.value);
+                      }}
+                      className="rounded-lg border border-[#ded9ea] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#302451] outline-none"
                     >
                       {featureIconOptions.map((option) => (
                         <option key={option.value} value={option.value}>
@@ -297,115 +582,375 @@ export default function ProjectForm({ project }: { project?: Project }) {
                         </option>
                       ))}
                     </select>
+                    <span className="text-[11px] font-bold text-[#7c768a]">
+                      Feature #{index + 1}
+                    </span>
                   </div>
-                </label>
-                <div>
-                  <input aria-label="Feature title" required value={feature.title} onChange={(event) => updateFeature(index, "title", event.target.value)} placeholder="Feature title" className={`${fieldClass} mt-0`} />
-                  <textarea aria-label="Feature description" required value={feature.description} onChange={(event) => updateFeature(index, "description", event.target.value)} placeholder="What makes this valuable?" rows={2} className={fieldClass} />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFeatures(features.filter((_, itemIndex) => itemIndex !== index));
+                      setFeaturesAr(featuresAr.filter((_, itemIndex) => itemIndex !== index));
+                    }}
+                    className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-bold text-red-600 transition hover:bg-red-50"
+                  >
+                    <Trash2 size={13} /> Remove
+                  </button>
                 </div>
-                <button type="button" onClick={() => { setFeatures(features.filter((_, itemIndex) => itemIndex !== index)); setFeaturesAr(featuresAr.filter((_, itemIndex) => itemIndex !== index)); }} className="self-start rounded-full bg-red-50 px-3 py-2 text-xs font-bold text-red-700">Remove</button>
-              </div>
-            ))}
-          </div>
-        </section>
 
-        <section dir="rtl" className="rounded-[26px] border border-[#302451]/10 bg-[#f7f4fb] p-5 text-right shadow-sm sm:p-7">
-          <h2 className="text-lg font-bold">مميزات المشروع بالعربية</h2>
-          <div className="mt-5 space-y-4">
-            {features.map((feature, index) => (
-              <div key={index} className="rounded-2xl border border-[#302451]/10 bg-white/70 p-4">
-                <label className="block text-xs font-bold"><span className="flex items-center justify-between gap-2">عنوان الميزة <TranslateButton loading={translating === `feature-title-${index}`} onClick={() => translateText(`feature-title-${index}`, feature.title, (value) => updateFeatureAr(index, "title", value))} /></span><input required value={featuresAr[index]?.title ?? ""} onChange={(event) => updateFeatureAr(index, "title", event.target.value)} className={fieldClass} /></label>
-                <label className="mt-3 block text-xs font-bold"><span className="flex items-center justify-between gap-2">وصف الميزة <TranslateButton loading={translating === `feature-description-${index}`} onClick={() => translateText(`feature-description-${index}`, feature.description, (value) => updateFeatureAr(index, "description", value))} /></span><textarea required rows={2} value={featuresAr[index]?.description ?? ""} onChange={(event) => updateFeatureAr(index, "description", event.target.value)} className={fieldClass} /></label>
+                <div className="mt-3 grid gap-4 md:grid-cols-2">
+                  {/* English */}
+                  <div className="space-y-2.5">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#6d59a3]">
+                      English
+                    </p>
+                    <input
+                      aria-label="Feature title"
+                      required
+                      value={feature.title}
+                      onChange={(event) => updateFeature(index, "title", event.target.value)}
+                      placeholder="Feature title"
+                      className={`${fieldClass} mt-0 bg-white`}
+                    />
+                    <textarea
+                      aria-label="Feature description"
+                      required
+                      value={feature.description}
+                      onChange={(event) => updateFeature(index, "description", event.target.value)}
+                      placeholder="What makes this valuable?"
+                      rows={2}
+                      className={`${fieldClass} mt-0 bg-white`}
+                    />
+                  </div>
+
+                  {/* Arabic */}
+                  <div dir="rtl" className="space-y-2.5 text-right">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-[10px] font-bold text-[#6d59a3]">العربية</p>
+                      <TranslateButton
+                        loading={
+                          translating === `feature-title-${index}` ||
+                          translating === `feature-description-${index}`
+                        }
+                        onClick={() => {
+                          translateText(`feature-title-${index}`, feature.title, (value) =>
+                            updateFeatureAr(index, "title", value)
+                          );
+                          if (feature.description.trim()) {
+                            translateText(`feature-description-${index}`, feature.description, (value) =>
+                              updateFeatureAr(index, "description", value)
+                            );
+                          }
+                        }}
+                      />
+                    </div>
+                    <input
+                      required
+                      value={featuresAr[index]?.title ?? ""}
+                      onChange={(event) => updateFeatureAr(index, "title", event.target.value)}
+                      placeholder="عنوان الميزة"
+                      className={`${fieldClass} mt-0 bg-white`}
+                    />
+                    <textarea
+                      required
+                      rows={2}
+                      value={featuresAr[index]?.description ?? ""}
+                      onChange={(event) => updateFeatureAr(index, "description", event.target.value)}
+                      placeholder="وصف الميزة"
+                      className={`${fieldClass} mt-0 bg-white`}
+                    />
+                  </div>
+                </div>
               </div>
             ))}
           </div>
         </section>
       </div>
 
-      <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
-        <section className="rounded-[26px] border border-white bg-white/75 p-5 shadow-sm backdrop-blur-xl">
-          <h2 className="text-base font-bold">Cover image</h2>
-          <div className="relative mt-4 aspect-[16/11] overflow-hidden rounded-2xl bg-[#302451]/8">
-            {coverPreview ? <Image src={coverPreview} unoptimized={coverPreview.startsWith("blob:")} alt="Cover preview" fill className="object-cover object-top" /> : <div className="flex h-full items-center justify-center text-xs text-[#302451]/45">Image preview</div>}
-          </div>
-          <input ref={coverInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only" onChange={(event) => { const file = event.target.files?.[0]; if (file) setCropRequest({ kind: "cover", file }); event.currentTarget.value = ""; }} />
-          <button type="button" onClick={() => coverInputRef.current?.click()} className="mt-4 w-full rounded-full bg-[#302451] px-4 py-2.5 text-xs font-bold text-white">{coverPreview ? "Replace & crop cover" : "Choose & crop cover"}</button>
-          <p className="mt-2 text-[10px] leading-4 text-[#625b70]">JPG, PNG, WebP, or AVIF. Maximum 6 MB. Crop ratio: 16:11.</p>
+      {/* Media & Publishing Sidebar */}
+      <aside className="no-scrollbar space-y-5 pb-8 lg:sticky lg:top-[140px] lg:max-h-[calc(100vh-156px)] lg:self-start lg:overflow-y-auto">
+        {/* Publish Toggle */}
+        <section className={cardClass}>
+          <label className="flex cursor-pointer items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <span
+                className={`flex h-9 w-9 items-center justify-center rounded-xl ${
+                  isPublished ? "bg-emerald-50 text-emerald-600" : "bg-[#f3effb] text-[#302451]"
+                }`}
+              >
+                {isPublished ? <Check size={17} /> : <Sparkles size={17} />}
+              </span>
+              <div>
+                <strong className="block text-sm font-bold text-[#1f1b2d]">Publish project</strong>
+                <span className="block text-[11px] text-[#6b6578]">
+                  {isPublished ? "Live on the website" : "Saved as private draft"}
+                </span>
+              </div>
+            </div>
+            <input
+              name="isPublished"
+              type="checkbox"
+              checked={isPublished}
+              onChange={(event) => setIsPublished(event.target.checked)}
+              className="h-5 w-5 accent-[#302451]"
+            />
+          </label>
         </section>
 
-        <section className="rounded-[26px] border border-white bg-white/75 p-5 shadow-sm backdrop-blur-xl">
-          <h2 className="text-base font-bold">Card previews (Outer showcase)</h2>
-          <p className="mt-1 text-[10px] leading-4 text-[#625b70]">Shown only in the desktop and phone frames on the homepage and projects cards — not inside the project gallery.</p>
+        {/* Cover Image */}
+        <section className={cardClass}>
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-bold text-[#1f1b2d]">Cover image</h2>
+            <span className="rounded-md bg-[#f3effb] px-2 py-0.5 text-[10px] font-bold text-[#302451]">
+              Original ratio
+            </span>
+          </div>
+          <div className="relative mt-3 overflow-hidden rounded-xl border border-[#e4e0ee] bg-[#f5f3fa]">
+            {coverPreview ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={coverPreview}
+                alt="Cover preview"
+                className="block h-auto max-h-[320px] w-full object-contain"
+              />
+            ) : (
+              <div className="flex aspect-[16/10] w-full flex-col items-center justify-center gap-1 text-xs text-[#8a8499]">
+                <ImagePlus size={20} />
+                <span>No cover selected</span>
+              </div>
+            )}
+          </div>
+          <input
+            ref={coverInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/avif"
+            className="sr-only"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) {
+                if (coverPreview.startsWith("blob:")) URL.revokeObjectURL(coverPreview);
+                setCoverFile(file);
+                setCoverPreview(URL.createObjectURL(file));
+              }
+              event.currentTarget.value = "";
+            }}
+          />
+          <button
+            type="button"
+            onClick={() => coverInputRef.current?.click()}
+            className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#302451] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#41326c]"
+          >
+            <Upload size={14} />
+            {coverPreview ? "Replace cover image" : "Choose cover image"}
+          </button>
+          <p className="mt-2 text-[10px] leading-4 text-[#7c768a]">
+            JPG, PNG, WebP, or AVIF · Max 6 MB · Keeps natural mockup dimensions.
+          </p>
+        </section>
+
+        {/* Outer Card Previews */}
+        <section className={cardClass}>
+          <div className="flex items-center gap-2">
+            <Layers size={15} className="text-[#6d59a3]" />
+            <h2 className="text-sm font-bold text-[#1f1b2d]">Card previews (Showcase)</h2>
+          </div>
+          <p className="mt-1 text-[11px] leading-4 text-[#6b6578]">
+            Displayed inside device frames on homepage &amp; portfolio cards.
+          </p>
 
           <div className="mt-4">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold">Desktop image</span>
-              <span className="text-[10px] text-[#625b70]">1440×760</span>
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#302451]">
+                <Monitor size={13} /> Desktop preview
+              </span>
+              <span className="text-[10px] font-semibold text-[#7c768a]">1440×760</span>
             </div>
-            <div className="relative mt-2 aspect-[1440/760] overflow-hidden rounded-xl border border-[#302451]/15 bg-[#302451]/8">
-              {desktopPreview ? <Image src={desktopPreview} unoptimized={desktopPreview.startsWith("blob:")} alt="Desktop card preview" fill className="object-cover object-top" /> : <div className="flex h-full items-center justify-center px-3 text-center text-[11px] text-[#302451]/45">Falls back to cover image if empty</div>}
+            <div className="relative mt-2 aspect-[1440/760] overflow-hidden rounded-xl border border-[#e4e0ee] bg-[#f5f3fa]">
+              {desktopPreview ? (
+                <Image
+                  src={desktopPreview}
+                  unoptimized={desktopPreview.startsWith("blob:")}
+                  alt="Desktop card preview"
+                  fill
+                  className="object-cover object-top"
+                />
+              ) : (
+                <div className="flex h-full items-center justify-center px-3 text-center text-[11px] text-[#8a8499]">
+                  Falls back to cover image if empty
+                </div>
+              )}
             </div>
-            <input ref={desktopInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only" onChange={(event) => { const file = event.target.files?.[0]; if (file) setCropRequest({ kind: "desktop", file }); event.currentTarget.value = ""; }} />
+            <input
+              ref={desktopInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/avif"
+              className="sr-only"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (file) setCropRequest({ kind: "desktop", file });
+                event.currentTarget.value = "";
+              }}
+            />
             <div className="mt-2.5 flex gap-2">
-              <button type="button" onClick={() => desktopInputRef.current?.click()} className="flex-1 rounded-full bg-[#302451] px-4 py-2 text-xs font-bold text-white">{desktopPreview ? "Replace desktop" : "Upload desktop"}</button>
-              {desktopPreview && <button type="button" onClick={() => clearPreviewSlot("desktop")} className="rounded-full bg-red-50 px-3.5 py-2 text-xs font-bold text-red-700">Remove</button>}
+              <button
+                type="button"
+                onClick={() => desktopInputRef.current?.click()}
+                className="flex-1 rounded-xl bg-[#f3effb] px-3 py-2 text-xs font-bold text-[#302451] transition hover:bg-[#e7dff7]"
+              >
+                {desktopPreview ? "Replace desktop" : "Upload desktop"}
+              </button>
+              {desktopPreview && (
+                <button
+                  type="button"
+                  onClick={() => clearPreviewSlot("desktop")}
+                  className="rounded-xl bg-red-50 px-3 py-2 text-xs font-bold text-red-700 hover:bg-red-100"
+                >
+                  Remove
+                </button>
+              )}
             </div>
           </div>
 
-          <div className="mt-5 border-t border-[#302451]/10 pt-5">
+          <div className="mt-5 border-t border-[#f0edf6] pt-4">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold">Mobile responsive image</span>
-              <span className="text-[10px] text-[#625b70]">440×956</span>
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#302451]">
+                <Smartphone size={13} /> Mobile preview
+              </span>
+              <span className="text-[10px] font-semibold text-[#7c768a]">440×956</span>
             </div>
-            <div className="relative mx-auto mt-3 aspect-[440/956] w-28 overflow-hidden rounded-xl bg-[#302451]/8">
-              {mobilePreview ? <Image src={mobilePreview} unoptimized={mobilePreview.startsWith("blob:")} alt="Mobile responsive card preview" fill className="object-contain object-bottom" /> : <div className="flex h-full items-center justify-center px-2 text-center text-[10px] text-[#302451]/45">Mobile mockup</div>}
+            <div className="relative mx-auto mt-3 aspect-[440/956] w-24 overflow-hidden rounded-xl border border-[#e4e0ee] bg-[#f5f3fa]">
+              {mobilePreview ? (
+                <Image
+                  src={mobilePreview}
+                  unoptimized={mobilePreview.startsWith("blob:")}
+                  alt="Mobile responsive card preview"
+                  fill
+                  className="object-contain object-bottom"
+                />
+              ) : (
+                <div className="flex h-full items-center justify-center px-2 text-center text-[10px] text-[#8a8499]">
+                  Mobile mockup
+                </div>
+              )}
             </div>
-            <input ref={mobileInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only" onChange={(event) => { const file = event.target.files?.[0]; if (file) setCropRequest({ kind: "mobile", file }); event.currentTarget.value = ""; }} />
+            <input
+              ref={mobileInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/avif"
+              className="sr-only"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (file) setCropRequest({ kind: "mobile", file });
+                event.currentTarget.value = "";
+              }}
+            />
             <div className="mt-3 flex gap-2">
-              <button type="button" onClick={() => mobileInputRef.current?.click()} className="flex-1 rounded-full bg-[#302451] px-4 py-2 text-xs font-bold text-white">{mobilePreview ? "Replace mobile" : "Upload mobile"}</button>
-              {mobilePreview && <button type="button" onClick={() => clearPreviewSlot("mobile")} className="rounded-full bg-red-50 px-3.5 py-2 text-xs font-bold text-red-700">Remove</button>}
+              <button
+                type="button"
+                onClick={() => mobileInputRef.current?.click()}
+                className="flex-1 rounded-xl bg-[#f3effb] px-3 py-2 text-xs font-bold text-[#302451] transition hover:bg-[#e7dff7]"
+              >
+                {mobilePreview ? "Replace mobile" : "Upload mobile"}
+              </button>
+              {mobilePreview && (
+                <button
+                  type="button"
+                  onClick={() => clearPreviewSlot("mobile")}
+                  className="rounded-xl bg-red-50 px-3 py-2 text-xs font-bold text-red-700 hover:bg-red-100"
+                >
+                  Remove
+                </button>
+              )}
             </div>
           </div>
         </section>
 
-        <section className="rounded-[26px] border border-white bg-white/75 p-5 shadow-sm backdrop-blur-xl">
-          <h2 className="text-base font-bold">Gallery</h2>
+        {/* Gallery */}
+        <section className={cardClass}>
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-bold text-[#1f1b2d]">Gallery</h2>
+            <span className="rounded-md bg-[#f3effb] px-2 py-0.5 text-[10px] font-bold text-[#302451]">
+              {galleryPaths.length + galleryFiles.length}/12
+            </span>
+          </div>
           {galleryPaths.length > 0 && (
-            <div className="mt-4 grid grid-cols-2 gap-2">
+            <div className="mt-3 columns-2 gap-2 space-y-2">
               {galleryPaths.map((path) => (
-                <div key={path} className="relative aspect-[16/10] overflow-hidden rounded-xl bg-[#302451]/8">
-                  {galleryByPath.get(path) && <Image src={galleryByPath.get(path)!} alt="" fill className="object-cover" />}
-                  <button type="button" onClick={() => setGalleryPaths(galleryPaths.filter((item) => item !== path))} className="absolute right-1 top-1 rounded-full bg-red-600 px-2 py-1 text-[9px] font-bold text-white">Remove</button>
+                <div key={path} className="relative break-inside-avoid overflow-hidden rounded-xl border border-[#e4e0ee] bg-[#f5f3fa]">
+                  {galleryByPath.get(path) && (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img src={galleryByPath.get(path)!} alt="" className="block h-auto w-full object-contain" />
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setGalleryPaths(galleryPaths.filter((item) => item !== path))}
+                    className="absolute right-1 top-1 rounded-full bg-red-600 px-2 py-0.5 text-[9px] font-bold text-white shadow-xs"
+                  >
+                    Remove
+                  </button>
                 </div>
               ))}
             </div>
           )}
           {galleryFiles.length > 0 && (
-            <div className="mt-4 grid grid-cols-2 gap-2">
+            <div className="mt-3 columns-2 gap-2 space-y-2">
               {galleryFiles.map((image, index) => (
-                <div key={image.id} className="relative aspect-[16/10] overflow-hidden rounded-xl bg-[#302451]/8">
+                <div key={image.id} className="relative break-inside-avoid overflow-hidden rounded-xl border border-[#e4e0ee] bg-[#f5f3fa]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={image.preview} alt={`New gallery preview ${index + 1}`} className="h-full w-full object-cover" />
-                  <span className="absolute bottom-1 left-1 rounded-full bg-black/65 px-2 py-1 text-[9px] font-bold text-white">New</span>
-                  <button type="button" onClick={() => removeGalleryFile(image.id)} className="absolute right-1 top-1 rounded-full bg-red-600 px-2 py-1 text-[9px] font-bold text-white">Remove</button>
+                  <img
+                    src={image.preview}
+                    alt={`New gallery preview ${index + 1}`}
+                    className="block h-auto w-full object-contain"
+                  />
+                  <span className="absolute bottom-1 left-1 rounded-full bg-black/65 px-2 py-0.5 text-[9px] font-bold text-white">
+                    New
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => removeGalleryFile(image.id)}
+                    className="absolute right-1 top-1 rounded-full bg-red-600 px-2 py-0.5 text-[9px] font-bold text-white shadow-xs"
+                  >
+                    Remove
+                  </button>
                 </div>
               ))}
             </div>
           )}
-          <input ref={galleryInputRef} type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only" onChange={(event) => { queueGalleryCrop(Array.from(event.target.files ?? [])); event.currentTarget.value = ""; }} />
-          <button type="button" onClick={() => galleryInputRef.current?.click()} disabled={galleryPaths.length + galleryFiles.length >= 12} className="mt-4 w-full rounded-full bg-[#302451]/10 px-4 py-2.5 text-xs font-bold text-[#302451] disabled:cursor-not-allowed disabled:opacity-45">Add multiple gallery images</button>
-          <p className="mt-2 text-[10px] leading-4 text-[#625b70]">{galleryPaths.length + galleryFiles.length}/12 images selected. You can add more files in several batches; each image opens in the crop tool.</p>
+          <input
+            ref={galleryInputRef}
+            type="file"
+            multiple
+            accept="image/jpeg,image/png,image/webp,image/avif"
+            className="sr-only"
+            onChange={(event) => {
+              addGalleryFiles(Array.from(event.target.files ?? []));
+              event.currentTarget.value = "";
+            }}
+          />
+          <button
+            type="button"
+            onClick={() => galleryInputRef.current?.click()}
+            disabled={galleryPaths.length + galleryFiles.length >= 12}
+            className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#f3effb] px-4 py-2.5 text-xs font-bold text-[#302451] transition hover:bg-[#e7dff7] disabled:cursor-not-allowed disabled:opacity-45"
+          >
+            <ImagePlus size={14} /> Add gallery images
+          </button>
+          <p className="mt-2 text-[10px] leading-4 text-[#7c768a]">
+            Up to 12 images · Keeps original dimensions and aspect ratio.
+          </p>
         </section>
 
-        <section className="rounded-[26px] border border-white bg-white/75 p-5 shadow-sm backdrop-blur-xl">
-          <label className="flex cursor-pointer items-center justify-between gap-4">
-            <span><strong className="block text-sm">Publish project</strong><span className="mt-1 block text-[10px] text-[#625b70]">Visible immediately on the website.</span></span>
-            <input name="isPublished" type="checkbox" defaultChecked={project?.isPublished ?? false} className="h-5 w-5 accent-[#302451]" />
-          </label>
-        </section>
-
-        {error && <p role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-4 text-xs font-semibold text-red-700">{error}</p>}
-        <button type="submit" disabled={pending} className="flex h-13 w-full items-center justify-center rounded-full bg-[#302451] text-sm font-bold text-white shadow-[0_14px_30px_rgba(48,36,81,.25)] transition hover:-translate-y-0.5 disabled:opacity-60">
+        {error && (
+          <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3.5 text-xs font-semibold text-red-700">
+            {error}
+          </p>
+        )}
+        <button
+          type="submit"
+          disabled={pending}
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#302451] text-sm font-bold text-white shadow-[0_14px_30px_-8px_rgba(48,36,81,0.45)] transition hover:-translate-y-0.5 hover:bg-[#41326c] disabled:opacity-60"
+        >
+          <Save size={15} />
           {pending ? "Saving…" : project ? "Save changes" : "Create project"}
         </button>
       </aside>
