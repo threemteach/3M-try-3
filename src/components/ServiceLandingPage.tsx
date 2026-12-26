@@ -106,30 +106,56 @@ export default function ServiceLandingPage({
       </section>
 
       <section className="px-4 py-16 sm:px-8 sm:py-24 lg:px-12">
-        <div className="mx-auto grid max-w-[1180px] gap-10 lg:grid-cols-[1.05fr_.95fr] lg:gap-16">
+        <div className="mx-auto grid max-w-[1180px] items-center gap-10 lg:grid-cols-[1.05fr_.95fr] lg:gap-16">
           <div>
-            <p className="text-sm font-black uppercase tracking-[0.14em] text-[#765cad]">
-              {isArabic ? "من الفكرة إلى نتيجة واضحة" : "From an idea to a clear outcome"}
-            </p>
-            <h2 className="mt-4 text-3xl font-black leading-tight sm:text-5xl">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#302451]/15 bg-white/80 px-4 py-1.5 text-xs font-black tracking-wide text-[#6b4fa6] shadow-2xs">
+              <span aria-hidden="true">✦</span>
+              <span>{isArabic ? "من الفكرة إلى نتيجة واضحة" : "From an idea to a clear outcome"}</span>
+            </span>
+            <h2 className="mt-4 text-3xl font-black leading-[1.2] text-[#302451] sm:text-5xl">
               {isArabic ? "نبني الحل حول عملك، لا حول قالب جاهز" : "Built around your business—not a generic template"}
             </h2>
-            <p className="mt-6 text-base font-semibold leading-8 text-[#302451]/75 sm:text-lg">
+            <p className="mt-5 max-w-[54ch] text-base font-semibold leading-8 text-[#302451]/75 sm:text-lg">
               {copy.intro}
             </p>
           </div>
-          <div className="rounded-[28px] border border-white/80 bg-white/65 p-6 shadow-[0_24px_70px_rgba(48,36,81,.12)] backdrop-blur-xl sm:p-8">
-            <h2 className="text-2xl font-black">{isArabic ? "النتائج التي نستهدفها" : "Outcomes we design for"}</h2>
-            <ul className="mt-6 space-y-5">
-              {copy.outcomes.map((item) => (
-                <li key={item} className="flex gap-3 text-sm font-bold leading-7 sm:text-base">
-                  <span className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#302451] text-white">
-                    <Check className="h-4 w-4" strokeWidth={3} />
-                  </span>
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
+
+          <div className="service-card-maximal relative overflow-hidden rounded-[28px] border border-white/30 p-6 text-white shadow-[0_24px_60px_-16px_rgba(36,24,68,0.38)] sm:p-8">
+            <div aria-hidden="true" className="service-maximal-grid pointer-events-none absolute inset-0 opacity-75" />
+            <div className="relative z-10">
+              <div className="flex items-center justify-between gap-3 border-b border-white/15 pb-4">
+                <h2 className="text-xl font-black text-white sm:text-2xl">
+                  {isArabic ? "النتائج التي نستهدفها" : "Outcomes we design for"}
+                </h2>
+                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-xs font-bold text-[#d8caff]">
+                  ✦
+                </span>
+              </div>
+
+              <ul className="mt-5 space-y-3">
+                {copy.outcomes.map((item, idx) => (
+                  <li
+                    key={item}
+                    className="relative flex items-center gap-3.5 overflow-hidden rounded-2xl border border-white/12 bg-white/[0.08] px-4 py-4 backdrop-blur-md transition-colors duration-200 hover:border-white/25 hover:bg-white/[0.13]"
+                  >
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-[#302451] shadow-xs">
+                      <Check className="h-4 w-4" strokeWidth={3} />
+                    </span>
+                    <span className="relative z-10 min-w-0 flex-1 text-sm font-bold leading-7 text-white sm:text-[15px]">
+                      {item}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      data-preserve-font="true"
+                      style={{ fontFamily: '"MedulaOne", serif' }}
+                      className="pointer-events-none shrink-0 select-none text-[46px] leading-none text-white/15 sm:text-[54px]"
+                    >
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
       </section>
