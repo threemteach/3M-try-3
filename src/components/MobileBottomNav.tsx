@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Ellipsis } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
@@ -97,12 +97,33 @@ export default function MobileBottomNav() {
   const { isArabic } = useLanguage();
   const hasMore = visibility.plans || visibility.templates;
   const pathname = usePathname();
+  const router = useRouter();
   const prefix = pathname === "/ar" || pathname.startsWith("/ar/") ? "/ar" : "";
   const pathWithoutLocale = prefix ? pathname.replace(/^\/ar(?=\/|$)/, "") || "/" : pathname;
   const [activeIndex, setActiveIndex] = useState(0);
   const [moreOpen, setMoreOpen] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const [lensLeft, setLensLeft] = useState(0);
+  const [lensWidth, setLensWidth] = useState(84);
+  const [hoverIndex, setHoverIndex] = useState(-1);
   const contactAreaRef = useRef<HTMLDivElement>(null);
+  const dockRef = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<(HTMLElement | null)[]>([]);
+  const lensRef = useRef<HTMLDivElement>(null);
+  const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lensAnimRef = useRef<{
+    rafId: number;
+    currentX: number;
+    targetX: number;
+    width: number;
+  }>({ rafId: 0, currentX: 0, targetX: 0, width: 84 });
+  const dragStateRef = useRef<{
+    active: boolean;
+    pointerId: number;
+    startX: number;
+    suppressClick: boolean;
+  }>({ active: false, pointerId: -1, startX: 0, suppressClick: false });
 
   const contactLabel = isArabic
     ? "تواصل مع 3M tech"
@@ -126,6 +147,147 @@ export default function MobileBottomNav() {
     setMoreOpen(false);
     setContactOpen(false);
   }, [pathWithoutLocale, hasMore]);
+
+  useEffect(() => {
+    return () => {
+      if (holdTimerRef.current) clearTimeout(holdTimerRef.current);
+      if (lensAnimRef.current.rafId) cancelAnimationFrame(lensAnimRef.current.rafId);
+    };
+  }, []);
+
+  const stepLensSmooth = () => {
+    const anim = lensAnimRef.current;
+    const diff = anim.targetX - anim.currentX;
+    anim.currentX += diff * 0.35;
+    if (Math.abs(diff) < 0.25) {
+      anim.currentX = anim.targetX;
+      anim.rafId = 0;
+    } else {
+      anim.rafId = requestAnimationFrame(stepLensSmooth);
+    }
+    if (lensRef.current) {
+      lensRef.current.style.transform = `translate3d(${anim.currentX}px, 0, 0) scale(1.04)`;
+    }
+  };
+
+  const updateLensFromClientX = (clientX: number, immediate = false) => {
+    const dock = dockRef.current;
+    if (!dock) return -1;
+    const rect = dock.getBoundingClientRect();
+    const totalTabs = navItems.length + (hasMore ? 1 : 0);
+    let matched = -1;
+    for (let i = 0; i < totalTabs; i++) {
+      const el = tabRefs.current[i];
+      if (!el) continue;
+      const r = el.getBoundingClientRect();
+      if (clientX >= r.left && clientX <= r.right) {
+        matched = i;
+        break;
+      }
+    }
+    if (matched === -1) {
+      matched = clientX < rect.left ? 0 : totalTabs - 1;
+    }
+    const fixedWidth = 84;
+    const clampedLeft = Math.max(
+      4,
+      Math.min(rect.width - fixedWidth - 4, clientX - rect.left - fixedWidth / 2),
+    );
+    lensAnimRef.current.width = fixedWidth;
+    lensAnimRef.current.targetX = clampedLeft;
+    if (immediate) {
+      lensAnimRef.current.currentX = clampedLeft;
+      setLensWidth(fixedWidth);
+      setLensLeft(clampedLeft);
+      if (lensRef.current) {
+        lensRef.current.style.transform = `translate3d(${clampedLeft}px, 0, 0) scale(1.04)`;
+      }
+    } else if (!lensAnimRef.current.rafId) {
+      lensAnimRef.current.rafId = requestAnimationFrame(stepLensSmooth);
+    }
+    setHoverIndex(matched);
+    return matched;
+  };
+
+  const startGlassDrag = (clientX: number, pointerId: number) => {
+    if (holdTimerRef.current) {
+      clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
+    }
+    dragStateRef.current.active = true;
+    dragStateRef.current.suppressClick = true;
+    setIsDragging(true);
+    updateLensFromClientX(clientX, true);
+    try {
+      dockRef.current?.setPointerCapture(pointerId);
+    } catch {
+      // Ignore if pointer capture is unavailable
+    }
+  };
+
+  const handleDockPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0) return;
+    dragStateRef.current = {
+      active: false,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      suppressClick: false,
+    };
+    if (holdTimerRef.current) clearTimeout(holdTimerRef.current);
+    const { clientX, pointerId } = event;
+    holdTimerRef.current = setTimeout(() => {
+      startGlassDrag(clientX, pointerId);
+    }, 110);
+  };
+
+  const handleDockPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (dragStateRef.current.pointerId !== event.pointerId) return;
+    if (!dragStateRef.current.active) {
+      if (Math.abs(event.clientX - dragStateRef.current.startX) >= 6) {
+        startGlassDrag(event.clientX, event.pointerId);
+      }
+      return;
+    }
+    updateLensFromClientX(event.clientX);
+  };
+
+  const handleDockPointerEnd = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (holdTimerRef.current) {
+      clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
+    }
+    if (!dragStateRef.current.active) {
+      dragStateRef.current.pointerId = -1;
+      return;
+    }
+    if (lensAnimRef.current.rafId) {
+      cancelAnimationFrame(lensAnimRef.current.rafId);
+      lensAnimRef.current.rafId = 0;
+    }
+    const targetIndex = updateLensFromClientX(event.clientX, true);
+    dragStateRef.current.active = false;
+    dragStateRef.current.pointerId = -1;
+    setIsDragging(false);
+    setHoverIndex(-1);
+    try {
+      if (dockRef.current?.hasPointerCapture(event.pointerId)) {
+        dockRef.current.releasePointerCapture(event.pointerId);
+      }
+    } catch {
+      // Ignore
+    }
+
+    if (targetIndex >= 0 && targetIndex < navItems.length) {
+      const targetItem = navItems[targetIndex];
+      const href = targetItem.href === "/" ? prefix || "/" : `${prefix}${targetItem.href}`;
+      setActiveIndex(targetIndex);
+      setMoreOpen(false);
+      router.push(href);
+    } else if (hasMore && targetIndex === navItems.length) {
+      setContactOpen(false);
+      setMoreOpen(true);
+    }
+  };
 
   return (
     <nav
@@ -172,33 +334,64 @@ export default function MobileBottomNav() {
           </>
         )}
 
-        <div className="flex h-[58px] min-w-0 flex-1 items-center justify-between gap-1 rounded-full border border-[#302451]/12 bg-white/92 p-1.5 shadow-[0_12px_32px_rgba(24,16,48,0.2),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-xl">
+        <div
+          ref={dockRef}
+          onPointerDown={handleDockPointerDown}
+          onPointerMove={handleDockPointerMove}
+          onPointerUp={handleDockPointerEnd}
+          onPointerCancel={handleDockPointerEnd}
+          onClickCapture={(event) => {
+            if (dragStateRef.current.suppressClick) {
+              event.preventDefault();
+              event.stopPropagation();
+              dragStateRef.current.suppressClick = false;
+            }
+          }}
+          style={{ touchAction: isDragging ? "none" : "pan-y" }}
+          className="liquid-glass-dock relative flex h-[58px] min-w-0 flex-1 select-none items-center justify-between gap-1 rounded-full p-1.5"
+        >
+          {isDragging && (
+            <div
+              ref={lensRef}
+              aria-hidden="true"
+              className="liquid-glass-tab liquid-glass-tab-lifted pointer-events-none absolute left-0 top-1.5 z-20 h-[46px] rounded-full will-change-transform"
+              style={{
+                width: `${lensWidth}px`,
+                transform: `translate3d(${lensLeft}px, 0, 0) scale(1.04)`,
+              }}
+            />
+          )}
           {navItems.map((item, index) => {
             const isActive = activeIndex === index;
+            const isHovered = isDragging && hoverIndex === index;
             const href = item.href === "/" ? prefix || "/" : `${prefix}${item.href}`;
             const text = isArabic ? item.labelAr : item.label;
 
             return (
               <Link
                 key={item.href}
+                ref={(el) => {
+                  tabRefs.current[index] = el;
+                }}
                 href={href}
                 prefetch
+                draggable={false}
                 aria-label={text}
                 aria-current={isActive ? "page" : undefined}
                 onClick={() => setActiveIndex(index)}
-                className={`flex h-full min-w-0 items-center justify-center rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`relative z-10 flex h-full min-w-0 items-center justify-center rounded-full transition-all duration-200 ${
                   isActive
-                    ? "shrink-0 gap-1.5 bg-[#ece7f5] px-3 text-[#302451] shadow-[inset_0_1px_0_rgba(255,255,255,0.75)]"
-                    : "flex-1 text-[#302451]/50 hover:text-[#302451]/80"
-                }`}
+                    ? `${isDragging ? "" : "liquid-glass-tab "}shrink-0 gap-1.5 px-3 text-white`
+                    : "flex-1 text-white/65 hover:text-white"
+                } ${isHovered ? "scale-115 text-white drop-shadow-[0_0_10px_rgba(255,255,255,0.9)]" : ""}`}
               >
                 <span className="flex shrink-0 items-center justify-center">
-                  {item.icon(isActive)}
+                  {item.icon(isActive || isHovered)}
                 </span>
                 {isActive && (
                   <span
                     dir={isArabic ? "rtl" : "ltr"}
-                    className="whitespace-nowrap text-[11px] font-bold leading-none text-[#302451]"
+                    className="whitespace-nowrap text-[11px] font-bold leading-none text-white"
                   >
                     {text}
                   </span>
@@ -209,6 +402,9 @@ export default function MobileBottomNav() {
 
           {hasMore && (
             <button
+              ref={(el) => {
+                tabRefs.current[navItems.length] = el;
+              }}
               type="button"
               aria-expanded={moreOpen}
               aria-controls={moreOpen ? "mobile-more-links" : undefined}
@@ -217,17 +413,17 @@ export default function MobileBottomNav() {
                 setContactOpen(false);
                 setMoreOpen((current) => !current);
               }}
-              className={`flex h-full min-w-0 items-center justify-center rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              className={`relative z-10 flex h-full min-w-0 items-center justify-center rounded-full transition-all duration-200 ${
                 activeIndex === 4 || moreOpen
-                  ? "shrink-0 gap-1.5 bg-[#ece7f5] px-3.5 text-[#302451]"
-                  : "flex-1 text-[#302451]/50 hover:text-[#302451]/80"
-              }`}
+                  ? `${isDragging ? "" : "liquid-glass-tab "}shrink-0 gap-1.5 px-3.5 text-white`
+                  : "flex-1 text-white/65 hover:text-white"
+              } ${isDragging && hoverIndex === navItems.length ? "scale-115 text-white drop-shadow-[0_0_10px_rgba(255,255,255,0.9)]" : ""}`}
             >
               <Ellipsis size={20} strokeWidth={2.1} aria-hidden="true" />
               {(activeIndex === 4 || moreOpen) && (
                 <span
                   dir={isArabic ? "rtl" : "ltr"}
-                  className="whitespace-nowrap text-[11px] font-bold leading-none text-[#302451]"
+                  className="whitespace-nowrap text-[11px] font-bold leading-none text-white"
                 >
                   {isArabic ? "المزيد" : "More"}
                 </span>
@@ -256,7 +452,7 @@ export default function MobileBottomNav() {
             aria-controls={contactOpen ? "mobile-contact-menu" : undefined}
             aria-label={contactLabel}
             title={contactLabel}
-            className="relative flex h-[58px] w-[58px] items-center justify-center rounded-full border border-[#302451]/12 bg-white/92 text-[#302451] shadow-[0_12px_32px_rgba(24,16,48,0.2),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-xl transition-transform active:scale-95"
+            className="liquid-glass-dark relative flex h-[58px] w-[58px] items-center justify-center rounded-full text-white"
           >
             <WhatsAppIcon className="h-[25px] w-[25px]" />
             <span

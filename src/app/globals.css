@@ -2137,3 +2137,136 @@ html[dir="rtl"] body .catalog-page.catalog-templates .catalog-card-price > span:
   body .catalog-page.catalog-templates article > div:first-child img { transition: none; }
 }
 
+
+
+/* 1. الزر الزجاجي الفاتح / الشفاف (مناسب فوق الصور والخلفيات الداكنة أو الملوّنة) */
+.glass-pill {
+  position: relative;
+  background: radial-gradient(
+    120% 100% at 50% 0%,
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(255, 255, 255, 0.04) 45%,
+    rgba(255, 255, 255, 0.08) 78%,
+    rgba(255, 255, 255, 0.28) 100%
+  );
+  backdrop-filter: blur(14px) saturate(210%) brightness(1.1);
+  -webkit-backdrop-filter: blur(14px) saturate(210%) brightness(1.1);
+  border: 1.5px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.32),
+    inset 0 6px 10px -4px rgba(255, 255, 255, 0.9),
+    inset 0 -6px 10px -4px rgba(255, 255, 255, 0.65),
+    inset 5px 0 12px -3px rgba(0, 212, 255, 0.45),
+    inset -5px 0 12px -3px rgba(255, 110, 64, 0.42);
+  transition:
+    transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.3s ease,
+    background 0.3s ease;
+}
+
+.glass-pill:hover {
+  transform: scale(1.04);
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.4),
+    inset 0 7px 12px -4px rgba(255, 255, 255, 0.98),
+    inset 0 -7px 12px -4px rgba(255, 255, 255, 0.78),
+    inset 7px 0 16px -3px rgba(0, 225, 255, 0.65),
+    inset -7px 0 16px -3px rgba(255, 95, 50, 0.6);
+}
+
+.glass-pill:active {
+  transform: scale(0.94);
+}
+
+/* 2. الزر الزجاجي الداكن Obsidian 3D (مناسب فوق الخلفيات الفاتحة والبيضاء) */
+.liquid-glass-dark {
+  position: relative;
+  background: radial-gradient(
+    130% 110% at 50% 50%,
+    rgba(42, 30, 74, 0.92) 45%,
+    rgba(68, 50, 112, 0.78) 85%,
+    rgba(255, 255, 255, 0.22) 100%
+  );
+  backdrop-filter: blur(18px) saturate(200%);
+  -webkit-backdrop-filter: blur(18px) saturate(200%);
+  border: 1.5px solid rgba(255, 255, 255, 0.65);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.38),
+    inset 0 6px 9px -4px rgba(255, 255, 255, 0.88),
+    inset 0 -6px 9px -4px rgba(255, 255, 255, 0.65),
+    inset 4px 0 10px -3px rgba(100, 215, 255, 0.35),
+    inset -4px 0 10px -3px rgba(255, 115, 80, 0.32);
+  transition:
+    transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.3s ease;
+}
+
+.liquid-glass-dark:hover {
+  transform: scale(1.05);
+  box-shadow:
+    0 16px 36px rgba(0, 0, 0, 0.45),
+    inset 0 7px 11px -4px rgba(255, 255, 255, 0.96),
+    inset 0 -7px 11px -4px rgba(255, 255, 255, 0.78),
+    inset 6px 0 14px -3px rgba(0, 225, 255, 0.55),
+    inset -6px 0 14px -3px rgba(255, 95, 60, 0.5);
+}
+
+.liquid-glass-dark:active {
+  transform: scale(0.94);
+}
+
+/* 3. اختياري: شريط تنقل عائم (Dock) وتبويب نشط بعدسة انكسار */
+.liquid-glass-dock {
+  background: linear-gradient(
+    180deg,
+    rgba(56, 42, 96, 0.9) 0%,
+    rgba(34, 23, 64, 0.95) 100%
+  );
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.25),
+    inset 0 1px 1px rgba(255, 255, 255, 0.32),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.12);
+}
+
+.liquid-glass-tab {
+  background: radial-gradient(
+    120% 100% at 50% 50%,
+    rgba(255, 255, 255, 0.04) 45%,
+    rgba(255, 255, 255, 0.16) 85%,
+    rgba(255, 255, 255, 0.34) 100%
+  );
+  backdrop-filter: url(#liquid-glass-filter) saturate(160%);
+  -webkit-backdrop-filter: saturate(160%);
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.35),
+    inset 0 4px 6px -3px rgba(255, 255, 255, 0.92),
+    inset 0 -4px 6px -3px rgba(255, 255, 255, 0.72),
+    inset 3px 0 8px -2px rgba(0, 220, 255, 0.35),
+    inset -3px 0 8px -2px rgba(255, 110, 70, 0.32);
+}
+
+.liquid-glass-tab-lifted {
+  overflow: hidden;
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.55),
+    inset 0 6px 9px -3px rgba(255, 255, 255, 1),
+    inset 0 -6px 9px -3px rgba(255, 255, 255, 0.85),
+    inset 5px 0 12px -2px rgba(0, 225, 255, 0.55),
+    inset -5px 0 12px -2px rgba(255, 100, 60, 0.52);
+}
+
+.liquid-glass-tab-lifted::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  backdrop-filter: blur(5px) saturate(200%);
+  -webkit-backdrop-filter: blur(5px) saturate(200%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 50%, transparent 48%, #000 88%);
+  mask-image: radial-gradient(ellipse at 50% 50%, transparent 48%, #000 88%);
+}

@@ -202,6 +202,30 @@ export default async function RootLayout({
         suppressHydrationWarning
         className="flex min-h-screen flex-col font-sans antialiased"
       >
+        <svg
+          style={{ position: "fixed", height: 0, width: 0, opacity: 0, pointerEvents: "none" }}
+          aria-hidden="true"
+        >
+          <defs>
+            <filter id="liquid-glass-filter" x="-10%" y="-10%" width="120%" height="120%">
+              <feTurbulence
+                type="fractalNoise"
+                baseFrequency="0.012"
+                numOctaves="2"
+                seed="3"
+                result="noise"
+              />
+              <feGaussianBlur in="noise" stdDeviation="2" result="softNoise" />
+              <feDisplacementMap
+                in="SourceGraphic"
+                in2="softNoise"
+                scale="16"
+                xChannelSelector="R"
+                yChannelSelector="G"
+              />
+            </filter>
+          </defs>
+        </svg>
         <PageVisibilityProvider value={visibility}><LanguageProvider>
           <PublicSiteChrome>
             <LoadingScreen />

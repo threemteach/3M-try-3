@@ -115,7 +115,7 @@ export default function Navbar() {
           <Link
             href={localizedHref("/contact")}
             prefetch
-            className="flex h-[30px] w-[85px] shrink-0 items-center justify-center whitespace-nowrap rounded-[150px] bg-white text-[12px] font-bold leading-none text-[#302451] transition-opacity hover:opacity-90 sm:h-[32px] sm:w-[95px] sm:text-[13px] md:h-[36px] md:w-[105px] md:text-[14px] lg:h-[40px] lg:w-[120px] lg:text-[16px]"
+            className="glass-pill flex h-[30px] w-[85px] shrink-0 items-center justify-center whitespace-nowrap rounded-full text-[12px] font-bold leading-none text-white sm:h-[32px] sm:w-[95px] sm:text-[13px] md:h-[36px] md:w-[105px] md:text-[14px] lg:h-[40px] lg:w-[120px] lg:text-[16px]"
           >
             Contact
           </Link>

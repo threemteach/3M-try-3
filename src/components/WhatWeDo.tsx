@@ -95,13 +95,13 @@ export default function WhatWeDo() {
         </p>
 
         <nav aria-label="Featured digital services" className="mt-5 flex flex-wrap justify-center gap-2">
-          <Link href={`${prefix}/services/ecommerce-development`} className="rounded-full border border-[#302451]/15 bg-white/60 px-4 py-2 text-xs font-bold text-[#302451] transition-colors hover:bg-white sm:text-sm">
+          <Link href={`${prefix}/services/ecommerce-development`} className="liquid-glass-dark rounded-full px-4 py-2 text-xs font-bold text-white sm:text-sm">
             E-Commerce Development
           </Link>
-          <Link href={`${prefix}/services/digital-platforms`} className="rounded-full border border-[#302451]/15 bg-white/60 px-4 py-2 text-xs font-bold text-[#302451] transition-colors hover:bg-white sm:text-sm">
+          <Link href={`${prefix}/services/digital-platforms`} className="liquid-glass-dark rounded-full px-4 py-2 text-xs font-bold text-white sm:text-sm">
             Digital Platforms
           </Link>
-          <Link href={`${prefix}/services/educational-platforms`} className="rounded-full border border-[#302451]/15 bg-white/60 px-4 py-2 text-xs font-bold text-[#302451] transition-colors hover:bg-white sm:text-sm">
+          <Link href={`${prefix}/services/educational-platforms`} className="liquid-glass-dark rounded-full px-4 py-2 text-xs font-bold text-white sm:text-sm">
             Educational Platforms
           </Link>
         </nav>
@@ -206,7 +206,7 @@ export default function WhatWeDo() {
                   <div className="pt-0.5 sm:pt-1">
                     <Link
                       href={`${prefix}${service.href}`}
-                      className="group/btn inline-flex w-fit items-center gap-2 rounded-full bg-white px-5 py-2 text-xs font-bold text-[#302451] shadow-[0_10px_25px_-6px_rgba(0,0,0,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#f0edf5] hover:shadow-[0_14px_30px_-6px_rgba(255,255,255,0.28)] sm:px-7 sm:py-3 sm:text-sm"
+                      className="group/btn glass-pill inline-flex w-fit items-center gap-2 rounded-full px-5 py-2 text-xs font-bold text-white sm:px-7 sm:py-3 sm:text-sm"
                     >
                       <span>Learn more</span>
                       <span className="sr-only"> about {service.linkLabel}</span>

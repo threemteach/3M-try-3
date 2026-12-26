@@ -254,7 +254,7 @@ export default function FoundersCarousel({
           type="button"
           onClick={() => stepTo(active - 1)}
           aria-label={isArabic ? "المؤسس السابق" : "Previous founder"}
-          className="flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white transition-colors hover:bg-white hover:text-[#302451]"
+          className="glass-pill flex h-10 w-10 items-center justify-center rounded-full text-white"
         >
           <ChevronLeft size={18} />
         </button>
@@ -278,7 +278,7 @@ export default function FoundersCarousel({
           type="button"
           onClick={() => stepTo(active + 1)}
           aria-label={isArabic ? "المؤسس التالي" : "Next founder"}
-          className="flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white transition-colors hover:bg-white hover:text-[#302451]"
+          className="glass-pill flex h-10 w-10 items-center justify-center rounded-full text-white"
         >
           <ChevronRight size={18} />
         </button>

@@ -425,7 +425,7 @@ export function LanguageToggle({ compact = false }: { compact?: boolean }) {
       disabled={isSwitching}
       aria-busy={isSwitching}
       aria-label={language === "ar" ? "Switch to English" : "التبديل إلى العربية"}
-      className={`language-toggle group relative isolate grid shrink-0 cursor-pointer grid-cols-2 items-center overflow-hidden rounded-full border border-white/25 bg-white/10 p-[3px] shadow-[inset_0_1px_0_rgba(255,255,255,.22)] backdrop-blur-xl transition-[border-color,background-color,box-shadow,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-white/50 hover:bg-white/15 active:scale-[0.97] ${
+      className={`language-toggle glass-pill group relative isolate grid shrink-0 cursor-pointer grid-cols-2 items-center overflow-hidden rounded-full p-[3px] ${
         compact
           ? "h-[32px] w-[88px] text-[11px]"
           : "h-[30px] w-[88px] text-[11px] sm:h-[32px] sm:w-[94px] md:h-[36px] md:w-[104px] md:text-[12px] lg:h-[40px] lg:w-[114px] lg:text-[13px]"
@@ -433,20 +433,20 @@ export function LanguageToggle({ compact = false }: { compact?: boolean }) {
     >
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-y-[3px] left-[3px] w-[calc(50%-3px)] rounded-full bg-white shadow-[0_3px_10px_rgba(16,10,36,0.22)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`liquid-glass-tab pointer-events-none absolute inset-y-[3px] left-[3px] w-[calc(50%-3px)] rounded-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           visualArabic ? "translate-x-full" : "translate-x-0"
         }`}
       />
       <span
         className={`relative z-10 flex h-full items-center justify-center leading-none transition-colors duration-300 ${
-          !visualArabic ? "font-bold text-[#302451]" : "font-semibold text-white/75 group-hover:text-white"
+          !visualArabic ? "font-bold text-white" : "font-semibold text-white/70 group-hover:text-white"
         }`}
       >
         EN
       </span>
       <span
         className={`relative z-10 flex h-full items-center justify-center leading-none transition-colors duration-300 ${
-          visualArabic ? "font-bold text-[#302451]" : "font-semibold text-white/75 group-hover:text-white"
+          visualArabic ? "font-bold text-white" : "font-semibold text-white/70 group-hover:text-white"
         }`}
       >
         عربي

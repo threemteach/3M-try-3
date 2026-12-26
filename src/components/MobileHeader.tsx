@@ -33,7 +33,7 @@ export default function MobileHeader() {
         <Link
           href={`${prefix}/contact`}
           prefetch
-          className="justify-self-end flex h-[32px] w-[94px] shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-white px-2 text-[11px] font-bold text-[#302451] shadow-md"
+          className="justify-self-end glass-pill flex h-[32px] w-[94px] shrink-0 items-center justify-center whitespace-nowrap rounded-full px-2 text-[11px] font-bold text-white"
         >
           Contact
         </Link>
