@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 
 type Language = "en" | "ar";
@@ -415,17 +415,109 @@ export function useLanguage() {
 export function LanguageToggle({ compact = false }: { compact?: boolean }) {
   const { language, pendingLanguage, isSwitching, toggleLanguage } = useLanguage();
   const activeLanguage = pendingLanguage ?? language;
-  const visualArabic = activeLanguage === "ar";
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragPercent, setDragPercent] = useState<number | null>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const dragRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startPercent: number;
+    dragging: boolean;
+    suppressClick: boolean;
+    percent: number;
+  }>({
+    pointerId: -1,
+    startX: 0,
+    startPercent: 0,
+    dragging: false,
+    suppressClick: false,
+    percent: 0,
+  });
+
+  const visualArabic = dragPercent !== null ? dragPercent >= 50 : activeLanguage === "ar";
+
+  const handlePointerDown = (event: React.PointerEvent<HTMLButtonElement>) => {
+    if (isSwitching || event.button !== 0) return;
+    const initialPercent = activeLanguage === "ar" ? 100 : 0;
+    dragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startPercent: initialPercent,
+      dragging: false,
+      suppressClick: false,
+      percent: initialPercent,
+    };
+  };
+
+  const handlePointerMove = (event: React.PointerEvent<HTMLButtonElement>) => {
+    if (dragRef.current.pointerId !== event.pointerId) return;
+    const el = buttonRef.current;
+    if (!el) return;
+    const deltaX = event.clientX - dragRef.current.startX;
+    if (!dragRef.current.dragging) {
+      if (Math.abs(deltaX) < 4) return;
+      dragRef.current.dragging = true;
+      dragRef.current.suppressClick = true;
+      setIsDragging(true);
+      try {
+        el.setPointerCapture(event.pointerId);
+      } catch {
+        // Ignore if pointer capture is unavailable
+      }
+    }
+    const travel = Math.max(1, el.clientWidth / 2 - 3);
+    const nextPercent = Math.max(
+      0,
+      Math.min(100, dragRef.current.startPercent + (deltaX / travel) * 100),
+    );
+    dragRef.current.percent = nextPercent;
+    setDragPercent(nextPercent);
+  };
+
+  const handlePointerEnd = (event: React.PointerEvent<HTMLButtonElement>) => {
+    if (dragRef.current.pointerId !== event.pointerId) return;
+    const wasDragging = dragRef.current.dragging;
+    const finalPercent = dragRef.current.percent;
+    dragRef.current.pointerId = -1;
+    dragRef.current.dragging = false;
+    setIsDragging(false);
+    setDragPercent(null);
+    try {
+      if (buttonRef.current?.hasPointerCapture(event.pointerId)) {
+        buttonRef.current.releasePointerCapture(event.pointerId);
+      }
+    } catch {
+      // Ignore
+    }
+    if (wasDragging) {
+      const targetLang = finalPercent >= 50 ? "ar" : "en";
+      if (targetLang !== activeLanguage) {
+        toggleLanguage();
+      }
+    }
+  };
 
   return (
     <button
+      ref={buttonRef}
       type="button"
       dir="ltr"
-      onClick={toggleLanguage}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerEnd}
+      onPointerCancel={handlePointerEnd}
+      onClick={() => {
+        if (dragRef.current.suppressClick) {
+          dragRef.current.suppressClick = false;
+          return;
+        }
+        toggleLanguage();
+      }}
       disabled={isSwitching}
       aria-busy={isSwitching}
       aria-label={language === "ar" ? "Switch to English" : "التبديل إلى العربية"}
-      className={`language-toggle glass-pill group relative isolate grid shrink-0 cursor-pointer grid-cols-2 items-center overflow-hidden rounded-full p-[3px] ${
+      style={{ touchAction: "none" }}
+      className={`language-toggle glass-pill group relative isolate grid shrink-0 cursor-pointer select-none grid-cols-2 items-center overflow-hidden rounded-full p-[3px] ${
         compact
           ? "h-[32px] w-[88px] text-[11px]"
           : "h-[30px] w-[88px] text-[11px] sm:h-[32px] sm:w-[94px] md:h-[36px] md:w-[104px] md:text-[12px] lg:h-[40px] lg:w-[114px] lg:text-[13px]"
@@ -433,9 +525,10 @@ export function LanguageToggle({ compact = false }: { compact?: boolean }) {
     >
       <span
         aria-hidden="true"
-        className={`liquid-glass-tab pointer-events-none absolute inset-y-[3px] left-[3px] w-[calc(50%-3px)] rounded-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          visualArabic ? "translate-x-full" : "translate-x-0"
-        }`}
+        className={`liquid-glass-tab ${isDragging ? "liquid-glass-tab-lifted " : "transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] "}pointer-events-none absolute inset-y-[3px] left-[3px] w-[calc(50%-3px)] rounded-full`}
+        style={{
+          transform: `translate3d(${dragPercent !== null ? dragPercent : activeLanguage === "ar" ? 100 : 0}%, 0, 0)${isDragging ? " scale(1.06)" : ""}`,
+        }}
       />
       <span
         className={`relative z-10 flex h-full items-center justify-center leading-none transition-colors duration-300 ${
