@@ -4,9 +4,9 @@ export const SITE_DESCRIPTION =
   "3M tech is a software and digital product studio building websites, UI/UX experiences, e-commerce stores, custom digital solutions, and educational platforms for businesses in Egypt and the Gulf.";
 export const SITE_SHORT_DESCRIPTION =
   "Web development, UI/UX, e-commerce, digital solutions, and educational platforms for businesses in Egypt and the Gulf.";
-export const SITE_PHONE = "+201092231472";
-export const SITE_PHONE_LOCAL = "01092231472";
-export const SITE_PHONE_DISPLAY = "+20 10 9223 1472";
+export const SITE_PHONE = "+201034197037";
+export const SITE_PHONE_LOCAL = "01034197037";
+export const SITE_PHONE_DISPLAY = "+20 1034197037";
 
 export function getDefaultWhatsAppMessage(isArabic: boolean) {
   return isArabic

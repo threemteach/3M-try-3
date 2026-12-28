@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Ellipsis } from "lucide-react";
+import { ArrowUpRight, CreditCard, Ellipsis, LayoutTemplate, X } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
 import { WhatsAppIcon } from "@/components/SocialIcons";
 import ContactActionMenu from "@/components/ContactActionMenu";
@@ -307,29 +307,52 @@ export default function MobileBottomNav() {
             <div
               id="mobile-more-links"
               dir={isArabic ? "rtl" : "ltr"}
-              className="absolute bottom-[70px] right-[66px] z-[4] w-52 rounded-2xl border border-[#302451]/12 bg-white/95 p-2 text-sm font-semibold text-[#302451] shadow-[0_14px_34px_rgba(24,16,48,0.2)] backdrop-blur-xl"
+              className="liquid-glass-dock absolute bottom-[70px] right-[66px] z-[4] w-60 rounded-[24px] p-2.5 text-white"
               onKeyDown={(event) => {
                 if (event.key === "Escape") setMoreOpen(false);
               }}
             >
-              {visibility.plans && (
-                <Link
-                  href={`${prefix}/plans`}
+              <div className="mb-2 flex items-center justify-between px-2.5 pt-1">
+                <p className="text-[11px] font-bold tracking-wide text-white/75">
+                  {isArabic ? "صفحات إضافية" : "More pages"}
+                </p>
+                <button
+                  type="button"
                   onClick={() => setMoreOpen(false)}
-                  className="block rounded-xl px-4 py-2.5 transition-colors hover:bg-[#f0edf5]"
+                  aria-label={isArabic ? "إغلاق" : "Close"}
+                  className="flex h-6 w-6 items-center justify-center rounded-full text-white/60 transition-colors hover:bg-white/10 hover:text-white"
                 >
-                  {isArabic ? "الخطط" : "Plans"}
-                </Link>
-              )}
-              {visibility.templates && (
-                <Link
-                  href={`${prefix}/templates`}
-                  onClick={() => setMoreOpen(false)}
-                  className="block rounded-xl px-4 py-2.5 transition-colors hover:bg-[#f0edf5]"
-                >
-                  {isArabic ? "القوالب" : "Templates"}
-                </Link>
-              )}
+                  <X size={14} />
+                </button>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                {visibility.plans && (
+                  <Link
+                    href={`${prefix}/plans`}
+                    onClick={() => setMoreOpen(false)}
+                    className="group flex items-center gap-3 rounded-2xl border border-white/12 bg-white/[0.06] px-3 py-2.5 text-sm font-bold text-white transition-all hover:border-white/25 hover:bg-white/[0.14]"
+                  >
+                    <span className="glass-pill flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white">
+                      <CreditCard size={15} />
+                    </span>
+                    <span className="flex-1">{isArabic ? "الخطط" : "Plans"}</span>
+                    <ArrowUpRight size={15} className="rtl-arrow text-white/50 group-hover:text-white" />
+                  </Link>
+                )}
+                {visibility.templates && (
+                  <Link
+                    href={`${prefix}/templates`}
+                    onClick={() => setMoreOpen(false)}
+                    className="group flex items-center gap-3 rounded-2xl border border-white/12 bg-white/[0.06] px-3 py-2.5 text-sm font-bold text-white transition-all hover:border-white/25 hover:bg-white/[0.14]"
+                  >
+                    <span className="glass-pill flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white">
+                      <LayoutTemplate size={15} />
+                    </span>
+                    <span className="flex-1">{isArabic ? "القوالب" : "Templates"}</span>
+                    <ArrowUpRight size={15} className="rtl-arrow text-white/50 group-hover:text-white" />
+                  </Link>
+                )}
+              </div>
             </div>
           </>
         )}
