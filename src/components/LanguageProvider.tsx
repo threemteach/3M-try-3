@@ -160,8 +160,8 @@ const ARABIC: Record<string, string> = {
   "Primary markets served": "أسواقنا الرئيسية",
   "Subscription Plans": "خطط الاشتراك",
   "Plans": "الخطط",
-  "Templates": "القوالب",
-  "Ready-made Templates": "القوالب الجاهزة",
+  "Themes": "الثيمات",
+  "Ready-made Themes": "الثيمات الجاهزة",
   "Egypt & United Arab Emirates": "مصر والإمارات العربية المتحدة",
   "Product strategy, design, development, and launch support in one focused team.":
     "استراتيجية وتصميم وتطوير ودعم للإطلاق، مع فريق واحد متكامل.",

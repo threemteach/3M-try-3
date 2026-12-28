@@ -348,7 +348,7 @@ export default function MobileBottomNav() {
                     <span className="glass-pill flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white">
                       <LayoutTemplate size={15} />
                     </span>
-                    <span className="flex-1">{isArabic ? "القوالب" : "Templates"}</span>
+                    <span className="flex-1">{isArabic ? "الثيمات" : "Themes"}</span>
                     <ArrowUpRight size={15} className="rtl-arrow text-white/50 group-hover:text-white" />
                   </Link>
                 )}

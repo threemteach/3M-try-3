@@ -26,7 +26,7 @@ const pageMeta: Record<string, { title: string; desc: string }> = {
     desc: "Controls /plans & /ar/plans visibility in the navbar and public routes.",
   },
   templates: {
-    title: "Ready-Made Templates",
+    title: "Ready-Made Themes",
     desc: "Controls /templates & /ar/templates visibility in the navbar and public routes.",
   },
 };

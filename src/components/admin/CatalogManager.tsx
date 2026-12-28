@@ -99,10 +99,10 @@ export default function CatalogManager({
             Catalog Management
           </p>
           <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-[#1f1b2d] sm:text-3xl">
-            Plans &amp; Templates
+            Plans &amp; Themes
           </h1>
           <p className="mt-1 text-sm text-[#6b6578]">
-            Manage subscription plans, pricing, Arabic copy, and ready-made website templates.
+            Manage subscription plans, pricing, Arabic copy, and ready-made website themes.
           </p>
         </div>
         <button
@@ -118,7 +118,7 @@ export default function CatalogManager({
           }}
           className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#302451] px-5 text-sm font-bold text-white shadow-[0_12px_28px_-8px_rgba(48,36,81,0.45)] transition hover:-translate-y-0.5 hover:bg-[#41326c] disabled:opacity-50"
         >
-          <Plus size={16} /> Add {kind === "plans" ? "plan" : "template"}
+          <Plus size={16} /> Add {kind === "plans" ? "plan" : "theme"}
         </button>
       </div>
 
@@ -127,7 +127,7 @@ export default function CatalogManager({
         <div className="rounded-2xl border border-[#e4e0ee] bg-white p-5 shadow-[0_6px_22px_-12px_rgba(31,27,45,0.1)]">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-[#6b6578]">
-              Total {kind === "plans" ? "Plans" : "Templates"}
+              Total {kind === "plans" ? "Plans" : "Themes"}
             </span>
             <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#f3effb] text-[#302451]">
               {kind === "plans" ? <CreditCard size={16} /> : <LayoutTemplate size={16} />}

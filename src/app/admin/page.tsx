@@ -95,7 +95,7 @@ export default async function AdminDashboard() {
           className="group rounded-2xl border border-[#e4e0ee] bg-white p-5 shadow-[0_6px_22px_-12px_rgba(31,27,45,0.1)] transition hover:border-[#b7a8db]"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#6b6578]">Ready-Made Templates</span>
+            <span className="text-xs font-bold text-[#6b6578]">Ready-Made Themes</span>
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#f3effb] text-[#302451]">
               <LayoutTemplate size={17} />
             </span>

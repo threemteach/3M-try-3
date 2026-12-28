@@ -23,22 +23,22 @@ export default async function CatalogPage({
       ? "خطط الاشتراك"
       : "Subscription Plans"
     : arabic
-      ? "القوالب الجاهزة"
-      : "Templates";
+      ? "الثيمات الجاهزة"
+      : "Themes";
   const subtitle = plans
     ? arabic
       ? "اختر الباقة المناسبة لمرحلة نمو مشروعك مع دعم فني وتطوير مستمر."
       : "Flexible packages tailored to launch, scale, and maintain your digital product."
     : arabic
-      ? "قوالب احترافية جاهزة للإطلاق السريع بأعلى جودة وتصميم متجاوب."
-      : "Production-ready website templates crafted for speed, conversion, and polish.";
+      ? "ثيمات احترافية جاهزة للإطلاق السريع بأعلى جودة وتصميم متجاوب."
+      : "Production-ready website themes crafted for speed, conversion, and polish.";
   const eyebrow = plans
     ? arabic
       ? "خطط مرنة لنمو أعمالك"
       : "Flexible Plans"
     : arabic
-      ? "قوالب جاهزة للإطلاق"
-      : "Ready-to-Launch Templates";
+      ? "ثيمات جاهزة للإطلاق"
+      : "Ready-to-Launch Themes";
   const GridWrapper = plans ? PlanBillingFilter : PlainGridWrapper;
 
   return (
@@ -114,8 +114,8 @@ export default async function CatalogPage({
               const features =
                 arabic && item.features_ar.length ? item.features_ar : item.features;
               const message = arabic
-                ? `مرحبًا، أريد ${plans ? "الاشتراك في خطة" : "اختيار قالب"} ${name}. السعر المعروض: ${item.price} ${item.currency} (${item.period}).`
-                : `Hello, I am interested in ${plans ? "the plan" : "the template"} "${name}". Listed price: ${item.price} ${item.currency} (${item.period}).`;
+                ? `مرحبًا، أريد ${plans ? "الاشتراك في خطة" : "اختيار ثيم"} ${name}. السعر المعروض: ${item.price} ${item.currency} (${item.period}).`
+                : `Hello, I am interested in ${plans ? "the plan" : "the theme"} "${name}". Listed price: ${item.price} ${item.currency} (${item.period}).`;
               const periodLabel =
                 item.period === "monthly"
                   ? arabic
@@ -130,6 +130,7 @@ export default async function CatalogPage({
                       : "one-time";
 
               const formattedPrice = new Intl.NumberFormat("en-US").format(item.price);
+              const displayPrice = item.currency === "USD" ? `$${formattedPrice}` : formattedPrice;
 
               if (plans) {
                 const planPeriodText =
@@ -198,7 +199,7 @@ export default async function CatalogPage({
                           style={{ fontFamily: '"Kufam", sans-serif', fontWeight: 900 }}
                           className="text-[48px] leading-none tracking-tight text-[#322653] sm:text-[54px]"
                         >
-                          {formattedPrice}
+                          {displayPrice}
                         </div>
                         <p className="mt-1.5 text-xs font-bold tracking-wide text-[#322653]/80 sm:text-sm">
                           {item.currency}/{planPeriodText}
@@ -365,7 +366,7 @@ export default async function CatalogPage({
                             style={{ fontFamily: '"Kufam", sans-serif', fontWeight: 900 }}
                             className="text-[44px] leading-none tracking-tight text-white"
                           >
-                            {formattedPrice}
+                            {displayPrice}
                           </span>
                           <span
                             data-latin-text="true"

@@ -8,7 +8,7 @@ import { CreditCard, Eye, FolderKanban, LayoutTemplate } from "lucide-react";
 const links = [
   { href: "/admin", label: "Projects", icon: FolderKanban },
   { href: "/admin/catalog?type=plans", label: "Plans", icon: CreditCard },
-  { href: "/admin/catalog?type=templates", label: "Templates", icon: LayoutTemplate },
+  { href: "/admin/catalog?type=templates", label: "Themes", icon: LayoutTemplate },
   { href: "/admin/visibility", label: "Page visibility", icon: Eye },
 ];
 

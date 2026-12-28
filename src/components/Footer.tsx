@@ -19,7 +19,7 @@ const quickLinks = [
   { href: "/projects", label: "Our Work" },
   { href: "/about", label: "About" },
   { href: "/plans", label: "Subscription Plans" },
-  { href: "/templates", label: "Ready-made Templates" },
+  { href: "/templates", label: "Ready-made Themes" },
   { href: "/#process", label: "Process" },
 ];
 export default function Footer({ visibility }: { visibility: { plans: boolean; templates: boolean } }) {
