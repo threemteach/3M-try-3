@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { Check, MessageCircle, Sparkles } from "lucide-react";
+import { MessageCircle, Sparkles } from "lucide-react";
+import ExpandableFeatures from "./ExpandableFeatures";
 import Navbar from "./Navbar";
 import { getCatalog } from "@/lib/catalog";
 import { getDefaultWhatsAppMessage, getWhatsAppUrl } from "@/lib/constants";
@@ -224,24 +225,11 @@ export default async function CatalogPage({
                       />
 
                       {/* Features Checklist */}
-                      {features.some((feature) => feature.trim()) && (
-                        <ul className="mb-7 space-y-3">
-                          {features
-                            .filter((feature) => feature.trim())
-                            .map((feature, i) => (
-                              <li
-                                key={i}
-                                className="flex items-center gap-2.5 text-sm font-semibold leading-6 text-[#302451]"
-                              >
-                                <Check
-                                  className="h-4 w-4 shrink-0 text-[#302451]"
-                                  strokeWidth={2.2}
-                                />
-                                <span>{feature}</span>
-                              </li>
-                            ))}
-                        </ul>
-                      )}
+                      <ExpandableFeatures
+                        features={features}
+                        arabic={arabic}
+                        variant="plans"
+                      />
 
                       {/* Pill CTA Button */}
                       <a
@@ -330,24 +318,11 @@ export default async function CatalogPage({
                     />
 
                     {/* Features Checklist */}
-                    {features.some((feature) => feature.trim()) && (
-                      <ul className="relative z-10 mb-5 space-y-2.5 text-start">
-                        {features
-                          .filter((feature) => feature.trim())
-                          .map((feature, i) => (
-                            <li
-                              key={i}
-                              className="flex items-center gap-2.5 text-sm font-semibold leading-6 text-white"
-                            >
-                              <Check
-                                className="h-4 w-4 shrink-0 text-white"
-                                strokeWidth={2.2}
-                              />
-                              <span>{feature}</span>
-                            </li>
-                          ))}
-                      </ul>
-                    )}
+                    <ExpandableFeatures
+                      features={features}
+                      arabic={arabic}
+                      variant="themes"
+                    />
 
                     {/* Bottom Divider + Price + Actions */}
                     <div className="relative z-10 mt-auto pt-2">
